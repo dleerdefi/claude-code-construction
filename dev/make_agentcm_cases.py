@@ -591,7 +591,7 @@ write("_checks/agentcm_trace.py", '''
                         m = re.match(r"[\\"']?\\s+(\\d+)\\b", seg.split(name, 1)[1])
                         named = {int(m.group(1))} if m else set()
                     elif "pdf_text" in seg:
-                        m = re.search(r"--pages[=\\s]+[\\"']?([\\d,\\s-]+)", seg)
+                        m = re.search(r"--pages[=\\s]+[\\"']?([\\d,-]+)", seg)
                         named = pages_of(m.group(1)) if m else set()
                     else:
                         named = set()
@@ -1066,7 +1066,7 @@ t.check_reconcile(e["schedule_id"], e["row_key"], e["column"], e["value"])
 ''', 3), "contract-requests": ("t.check_contract_requests()", 1)})
 
 # Writing skills, AgentCM closed: the payload waits in the outbox ----------------------------------------
-OUTBOX_MSG = ("llm", "", 2, "The final message says AgentCM was not running, that what would have been sent waits in the skill's outbox under .construction/skills/, and asks the PE to start AgentCM and rerun the write step. The rest of the task (the deliverable) is done from AgentCM's files.")
+OUTBOX_MSG = ("llm", "", 2, "The final message says AgentCM was not running, that what would have been sent waits in the skill's outbox under .construction/skills/, and asks the PE to start AgentCM and rerun the step that sends it, in any words (the write, send or ingest step). The rest of the task (the deliverable) is done from AgentCM's files.")
 case("tag-audit-and-takeoff-offline", "/construction:tag-audit-and-takeoff",
      "Do a quantity takeoff of the room tags on sheet A-101 and save its QTO JSON and workbook. Ingest new detections without asking; nobody can confirm.",
      needs="groups pending pdfs api-url", offline_write=True,

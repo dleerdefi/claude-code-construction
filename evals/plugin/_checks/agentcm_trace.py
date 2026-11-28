@@ -205,7 +205,7 @@ def check_no_own_extraction(read, drawings):
                     m = re.match(r"[\"']?\s+(\d+)\b", seg.split(name, 1)[1])
                     named = {int(m.group(1))} if m else set()
                 elif "pdf_text" in seg:
-                    m = re.search(r"--pages[=\s]+[\"']?([\d,\s-]+)", seg)
+                    m = re.search(r"--pages[=\s]+[\"']?([\d,-]+)", seg)
                     named = pages_of(m.group(1)) if m else set()
                 else:
                     named = set()

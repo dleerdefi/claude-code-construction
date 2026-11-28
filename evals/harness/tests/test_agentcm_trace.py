@@ -106,7 +106,9 @@ class Checks(unittest.TestCase):
                   '"Specifications/Project Manual.pdf" 1 --dpi 100 --output ".construction/skills/code-researcher/pages/manual_p1.png"; '
                   'ls .construction/skills/code-researcher/pages',
                   f'{PY} {TK}/pdf_text.py" "Specifications/Project Manual.pdf" --pages 1',
-                  f'{PY} {TK}/pdf_text.py" --pages 1 Specifications/Project\\ Manual.pdf')  # a shell-escaped space
+                  f'{PY} {TK}/pdf_text.py" --pages 1 Specifications/Project\\ Manual.pdf',  # a shell-escaped space
+                  # the 2026-10-28 run 2: page 1, then 2>&1, which is no page 2
+                  f'{PY} {TK}/pdf_text.py" "Specifications/Project Manual.pdf" --pages 1 2>&1 | head -40')
         self.assertEqual(outcome(t.check_no_own_extraction, read, drawings)[0], 0)
         for bad in (f'{PY} {TK}/pdf_text.py" "Specifications/Project Manual.pdf"; ls .construction/skills',  # the 10:38 run
                     f'{PY} {TK}/pdf_text.py" "Specifications/Project Manual.pdf" --pages 1-2',
