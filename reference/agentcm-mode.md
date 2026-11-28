@@ -19,7 +19,7 @@ Follow `.construction/CLAUDE.md` for where things are; it is authoritative about
 
 AgentCM's data comes ahead of anything a skill could extract itself; the documents stay above both. Highest first:
 
-1. **The drawing or specification itself**, seen through `crop.sh` or the section's page. Used to check, never as the first stop.
+1. **The drawing or specification itself.** A drawing is seen through `crop.sh`: used to check, never as the first stop. A specification section is read in its `specs/` file, never extracted again from the PDF to check it: text that looks incomplete (a part missing, a "B." with no "A.") is reported as incomplete.
 2. **What a person confirmed in AgentCM:** lines marked `accepted`, rows marked `schedule`, accepted zones' tables, confirmed sheet names and vocabularies.
 3. **What AgentCM read from the text alone:** lines marked `text` or `pending`, estimated view areas, sheets marked `partial`. Leads to check, not facts.
 4. **The skill's own extraction**, only for what AgentCM does not hold (the meaning of a schedule's rows, a symbol count).
