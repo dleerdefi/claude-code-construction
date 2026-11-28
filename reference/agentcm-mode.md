@@ -65,11 +65,16 @@ From `.construction/database.yaml` read only `project_id` and `api_url`; nothing
 - AgentCM's data changes only through its write endpoints, `{api_url}/projects/{project_id}/...`: `schedules/ingest`, `schedules/reconcile`, `tag-detections/ingest`. Tell the PE what you sent; AgentCM refreshes the files it affects.
 - A write names a sheet by its id: the `id` of the entry in `.construction/index/sheet_index.yaml` whose `sheet_number` matches. Never guess it from the number. If that file is missing or its entries have no `id` (an older sheet-splitter wrote a `pages:` list with `filename` and `page_index`), say so and stop.
 - A reconcile names its schedule by the `schedule_id` in the schedule file's comment line (or INDEX.md); a table with `schedule_id=none` was never ingested, so there is nothing to reconcile.
-- **Sending a write, and AgentCM closed.** Put the payload in `.construction/skills/<skill>/outbox/<endpoint>-<sheet>-<YYYYMMDD-HHMMSS>.json` (with the Write tool, or the script your skill names for it), then send that file: `curl -sS -X POST "{api_url}/projects/{project_id}/<endpoint>" -H "Content-Type: application/json" -d @<file> -w "\nHTTP %{http_code}\n"` (AgentCM's answer, then its status on the last line). The attempt is the check that AgentCM answers:
-  - HTTP 200 (any 2xx): AgentCM took it. Move the file to `.construction/skills/<skill>/sent/` and tell the PE what was sent. A tag ingest's answer says what became of each detection (`results[]`, one `outcome` each): read and report every one, as tag-audit-and-takeoff does; a 200 alone is not success.
-  - curl cannot connect (exit 7, "Failed to connect"): AgentCM is not running and nothing was sent. Leave the file in `outbox/`, finish the rest of the task from the files, and tell the PE to start AgentCM and rerun the write step, which sends what waits in `outbox/`.
-  - Any other status: AgentCM refused it. Show the PE its answer and leave the file in `outbox/`.
-- A skill's own working data goes in `.construction/skills/<skill>/`.
+- **Sending a write, and AgentCM closed.** Put the payload in `.construction/skills/<skill>/outbox/<endpoint>-<sheet>-<YYYYMMDD-HHMMSS>.json` (with the Write tool, or the script your skill names for it). Then send it and file it in one command, with `api_url`'s value and the file's full name written out, so the PE sees where it goes:
+  ```bash
+  curl -sS --fail-with-body -X POST "<api_url>/projects/<project_id>/<endpoint>" -H "Content-Type: application/json" -d @"<file>" -w "\nHTTP %{http_code}\n" && mkdir -p ".construction/skills/<skill>/sent" && mv "<file>" ".construction/skills/<skill>/sent/"
+  ```
+  It prints AgentCM's answer, then its status on the last line, and moves the file only when AgentCM took it. The attempt is the check that AgentCM answers:
+  - HTTP 200 (any 2xx): AgentCM took it, and the file is now in `sent/`. Tell the PE what was sent. A tag ingest's answer says what became of each detection (`results[]`, one `outcome` each): read and report every one, as tag-audit-and-takeoff does; a 200 alone is not success.
+  - curl cannot connect (exit 7, "Failed to connect"): AgentCM is not running and nothing was sent. The file stays in `outbox/`. Finish the rest of the task from the files, and tell the PE to start AgentCM and rerun the write step, which sends what waits in `outbox/`.
+  - Any other status (exit 22): AgentCM refused it. Show the PE its answer; the file stays in `outbox/`.
+  - curl older than 7.76 doesn't know `--fail-with-body`: send without it and the `&& …` part, and move the file yourself only after a 2xx.
+- A skill's own working data goes in `.construction/skills/<skill>/`, never in `/tmp` or the system temp folder. To reuse a value in a later command (the payload's time stamp, its file name), write the value itself into that command, never into a file outside the project.
 
 ### Tag types
 

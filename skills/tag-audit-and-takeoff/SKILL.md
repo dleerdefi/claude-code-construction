@@ -333,12 +333,17 @@ JSON, and AgentCM checks each detection.
 **AgentCM mode:** write each sheet's payload, `{"sheet_id": "{sheet_id}", "detections": [...]}`,
 to `.construction/skills/tag-audit-and-takeoff/outbox/tag-detections-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json`
 and send it as `${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md` says under
-Writing back; if AgentCM is closed, the payload waits there and the PE is told:
+Writing back: one command that sends the file and moves it to `sent/` when
+AgentCM takes it, with the values of `api_url` and `project_id` and the file's
+full name written in. If AgentCM is closed, the payload waits in `outbox/` and
+the PE is told:
 ```bash
-curl -sS -X POST "{api_url}/projects/{project_id}/tag-detections/ingest" \
+curl -sS --fail-with-body -X POST "<api_url>/projects/<project_id>/tag-detections/ingest" \
   -H "Content-Type: application/json" \
   -d @".construction/skills/tag-audit-and-takeoff/outbox/tag-detections-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json" \
-  -w "\nHTTP %{http_code}\n"
+  -w "\nHTTP %{http_code}\n" \
+  && mkdir -p ".construction/skills/tag-audit-and-takeoff/sent" \
+  && mv ".construction/skills/tag-audit-and-takeoff/outbox/tag-detections-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json" ".construction/skills/tag-audit-and-takeoff/sent/"
 ```
 
 Each detection: `{ bounding_box, tag_text, tag_type, confidence, view_type, room_id }`.

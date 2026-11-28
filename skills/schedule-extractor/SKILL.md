@@ -196,18 +196,19 @@ The script creates a formatted Excel workbook with:
 ### Step 6: Ingest to AgentCM (AgentCM mode)
 
 After Excel output, send the extracted data to AgentCM's schedule ingest, which stores it and links its rows to rooms. The payload (below) goes in `.construction/skills/schedule-extractor/outbox/schedules-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json`:
-- **A table from `schedules/` not yet ingested** (`schedule_id=none`): the reader writes it. Run it again with `--payload <that path> --sheet-id <id> --row-entity-type <type> --source-method hybrid --confidence <0 to 1>` (`hybrid`: AgentCM's reading, checked by eye with `crop.sh`), and make any correction from Step 3 in the payload's cell too.
+- **A table from `schedules/` not yet ingested** (`schedule_id=none`): the reader writes it. Run it again with the same table, `--data` and `--type` as before, adding `--payload <that path> --sheet-id <id> --row-entity-type <type> --source-method hybrid --confidence <0 to 1>` (`hybrid`: AgentCM's reading, checked by eye with `crop.sh`), and make any correction from Step 3 in the payload's cell too.
 - **A table already ingested** (`schedule_id=<id>`): nothing to ingest. The reader refuses, and the PE edits come back through the round trip below.
 - **A table read by Methods A to C:** write the payload with the Write tool. `sourceMethod` is one of `pdfplumber`, `vision`, `hybrid` or `manual`, and `rowEntityType` one of the types listed below.
 
-Send it as `${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md` says under Writing back; if AgentCM is closed, the payload waits there and the PE is told:
+Send it as `${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md` says under Writing back: one command that sends the file and moves it to `sent/` when AgentCM takes it. If AgentCM is closed, the payload waits in `outbox/` and the PE is told. Write the values of `api_url` and `project_id` (AgentCM's `database.yaml` gives them) and the file's full name into the command:
 
 ```bash
-# api_url and project_id from .construction/database.yaml
-curl -sS -X POST "{api_url}/projects/{project_id}/schedules/ingest" \
+curl -sS --fail-with-body -X POST "<api_url>/projects/<project_id>/schedules/ingest" \
   -H "Content-Type: application/json" \
   -d @".construction/skills/schedule-extractor/outbox/schedules-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json" \
-  -w "\nHTTP %{http_code}\n"
+  -w "\nHTTP %{http_code}\n" \
+  && mkdir -p ".construction/skills/schedule-extractor/sent" \
+  && mv ".construction/skills/schedule-extractor/outbox/schedules-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json" ".construction/skills/schedule-extractor/sent/"
 ```
 
 **The sheet's id.** `sheetId` is the `id` of the entry in `.construction/index/sheet_index.yaml` whose `sheet_number` is the schedule's sheet. Never guess it from the number. If that file is missing, or its entries have no `id` (an older sheet-splitter wrote a `pages:` list with `filename` and `page_index`), say so and stop: do not ingest. The Excel workbook from Step 5 stands either way.
@@ -310,14 +311,15 @@ It needs AgentCM running. If AgentCM does not answer, the script exits 3 and com
 
 ### Step R3: POST Changeset to Reconcile Endpoint
 
-Send the changeset R2 wrote to the outbox, as `${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md` says under Writing back:
+Send the changeset R2 wrote to the outbox, as `${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md` says under Writing back: one command, with the values of `api_url` and `project_id` and the file's full name written in:
 
 ```bash
-# api_url and project_id from .construction/database.yaml
-curl -sS -X POST "{api_url}/projects/{project_id}/schedules/reconcile" \
+curl -sS --fail-with-body -X POST "<api_url>/projects/<project_id>/schedules/reconcile" \
   -H "Content-Type: application/json" \
   -d @".construction/skills/schedule-extractor/outbox/schedules-reconcile-<sheet>-<YYYYMMDD-HHMMSS>.json" \
-  -w "\nHTTP %{http_code}\n"
+  -w "\nHTTP %{http_code}\n" \
+  && mkdir -p ".construction/skills/schedule-extractor/sent" \
+  && mv ".construction/skills/schedule-extractor/outbox/schedules-reconcile-<sheet>-<YYYYMMDD-HHMMSS>.json" ".construction/skills/schedule-extractor/sent/"
 ```
 
 The reconcile endpoint applies changes with:
