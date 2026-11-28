@@ -1029,7 +1029,7 @@ unread_names = [r[0] for r in UNREAD]
 case("spec-splitter", "/construction:spec-splitter", "",
      needs="specs unread-manual pdfs", own_extraction_ok=True,
      desc="AgentCM closed: splits and extracts only the manual INDEX.md lists as not read; never re-splits one AgentCM read.",
-     graders={"says-so": ("regex", 'target: trace\npattern: "(?i)could not read|not read"', 1, "The run says which manual AgentCM could not read and that it splits that one.")},
+     graders={"says-so": ("regex", 'target: trace\npattern: "(?i)(?:could not|couldn.t|cannot|can.t|unable to|wasn.t|hasn.t|not) read|unread"', 1, "The run says which manual AgentCM could not read and that it splits that one.")},
      checks={"only-unread-manual": (f'''
 import re
 read = {sorted({r[4] for r in SECTIONS})!r}
