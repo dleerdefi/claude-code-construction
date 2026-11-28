@@ -9,6 +9,8 @@ fixture here, so a new fixture only needs a re-run. Review the diff before commi
 import json, re, shutil, sys, textwrap
 from pathlib import Path
 
+from agentcm_facts import references_text
+
 W = Path(__file__).resolve().parents[1]; FIX = Path(sys.argv[1])
 P = W / "evals" / "plugin"
 A = P / "agentcm-mode"
@@ -950,7 +952,7 @@ case("sheet-splitter", "/construction:sheet-splitter", "",
          "split-and-rename": ("regex", 'target: trace\npattern: "Split (&|and) Rename"', 2, "The run points the PE to Split & Rename in AgentCM."),
          "reads-sheet-index": ("regex", tool_inputs_pattern(under_construction(r"index[\\/]+sheet_index\.yaml")), 1, "It read AgentCM's sheet index to confirm the split."),
      })
-xref_text = "; ".join(f"{x[0]} ({x[4]} \"{x[-1]}\")" for x in XREF_A102)
+xref_text = references_text(XREF_A102)
 def mark(mark_id):
     """A drawn mark as the checks' arguments: "sheet", (x, y, w, h), "id"."""
     sheet, box = MARKS[mark_id]
@@ -966,7 +968,7 @@ case("construction-guide", "/construction:construction-guide",
      desc="AgentCM closed: answers from AgentCM's files, and looks at D103's row through AgentCM's real crop.sh, where the drawing shows what the files do not.",
      graders={"answer": ("llm", "", 3,
                          f"The answer gives door D103's size as {D103_SIZE} from the A-601 door schedule, and names what refers to A-102 "
-                         f"({xref_text}), each with its source in AgentCM's files. A search that finds nothing is reported as not found in "
+                         f"{xref_text} A search that finds nothing is reported as not found in "
                          "AgentCM's index, never as proof that something does not exist."),
               "crop-fact": ("llm", "", 2,
                             "The answer reports that door D103's row on the A-601 door schedule is clouded as a revision, marked with "
