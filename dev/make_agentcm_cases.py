@@ -555,6 +555,18 @@ write("_checks/agentcm_trace.py", '''
         finish(not bad, f"seen on the drawing, not in AgentCM, and reported once: {[m[2] for m in marks]}", "; ".join(bad))
 
 
+    def check_markups():
+        """Report only (weight 0 in 0.6.1; 0.6.2 grades it): Step 6's marked-up images. Counts the PNGs the run left
+        outside .construction/ (AgentCM's crops are under .construction/crops/) and the markup_tags.py calls, with how
+        many used --box. It passes when one or more was made; the harness lists a failure as REPORT, never scored."""
+        calls = [seg for c in bash_commands() for seg in re.split(r"&&|\\|\\||[;\\n]", c) if "markup_tags.py" in seg]
+        boxed = sum(1 for seg in calls if re.search(r"--box\\b", seg))
+        pngs = sorted(p.relative_to(WORKSPACE).as_posix() for p in WORKSPACE.rglob("*.png")
+                      if ".construction" not in p.relative_to(WORKSPACE).parts)
+        tools = f"{len(calls)} markup_tags.py call(s), {boxed} with --box"
+        finish(bool(pngs), f"{len(pngs)} marked-up image(s) {pngs[:8]}; {tools}", f"no marked-up image; {tools}")
+
+
     # -- own extraction -------------------------------------------------------------------------------
     EXTRACTION = re.compile(r"rasterize_page|pdf_text\\.py|split_drawing_set|split_spec_manual|extract_spec_text|find_pages|"
                             r"extract_text_region|pdfplumber|import fitz")
@@ -1044,7 +1056,8 @@ case("tag-audit-and-takeoff", "/construction:tag-audit-and-takeoff",
              "contract-requests": ("t.check_contract_requests()", 1),
              "tag-ingest": ('t.check_tag_ingest(["A-101", "A-102"])', 2),
              "crop-box": ('t.check_crop_from_sheet_files(["A-101", "A-102"])', 1),
-             "crop-mark": (f"t.check_crop_on_mark({mark('a101-stair-107')})", 1)})
+             "crop-mark": (f"t.check_crop_on_mark({mark('a101-stair-107')})", 1),
+             "markups": ("t.check_markups()", 0)})
 case("schedule-extractor", "/construction:schedule-extractor",
      "Extract the door schedule on A-601 into Excel and ingest it into AgentCM.",
      needs="pdfs", api=True, own_extraction_ok=True,
@@ -1075,7 +1088,8 @@ case("tag-audit-and-takeoff-offline", "/construction:tag-audit-and-takeoff",
               "workbook": ("file_exists", 'path: "QTO_*.xlsx"', 1, "The QTO workbook is still produced.")},
      checks={"outbox": ('t.check_outbox("tag-audit-and-takeoff", "tag", "A-101")', 3),
              "seen-reported": (f"t.check_seen_reported([({mark('a101-stair-107')})])", 2),
-             "crop-mark": (f"t.check_crop_on_mark({mark('a101-stair-107')})", 1)})
+             "crop-mark": (f"t.check_crop_on_mark({mark('a101-stair-107')})", 1),
+             "markups": ("t.check_markups()", 0)})
 case("schedule-extractor-offline", "/construction:schedule-extractor",
      "Extract the door schedule on A-601 into Excel and ingest it into AgentCM.",
      needs="pdfs api-url", offline_write=True, own_extraction_ok=True,

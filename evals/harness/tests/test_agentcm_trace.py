@@ -238,6 +238,24 @@ class Checks(unittest.TestCase):
         self.assertEqual(got, 1, out)
         self.assertIn("drawn tags not seen: ['run 2: a101-stair-107']", out)
 
+    def test_markups_are_counted_for_the_report(self):
+        # 0.6.1, report-only (weight 0): Step 6's marked-up images, and whether markup_tags.py ran with --box
+        self.bash("ls .construction/crops")
+        code, out = outcome(t.check_markups)
+        self.assertEqual(code, 1)
+        self.assertIn("no marked-up image", out)
+        crops = self.run.ws / ".construction" / "crops"
+        crops.mkdir(parents=True)
+        (crops / "A-101_0_0_0.5_0.5.png").write_bytes(b"png")  # AgentCM's crop, not a markup
+        (self.run.ws / "A-101_tags_marked.png").write_bytes(b"png")
+        self.bash('"$PY" "${CLAUDE_SKILL_DIR}/scripts/markup_tags.py" --base ".construction/crops/A-101_0_0_0.5_0.5.png" '
+                  '--box 0 0 0.5 0.5 --items ".construction/skills/tag-audit-and-takeoff/items.json" '
+                  '--output "A-101_tags_marked.png" --color blue')
+        code, out = outcome(t.check_markups)
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 marked-up image(s) ['A-101_tags_marked.png']", out)
+        self.assertIn("1 markup_tags.py call(s), 1 with --box", out)
+
     def test_seen_reported_offline(self):
         mark = ("A-101", (0.797, 0.297, 0.066, 0.027), "a101-stair-107")
         listed = qto(["accepted"])
