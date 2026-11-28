@@ -34,6 +34,15 @@ class WritesOutside(unittest.TestCase):
         found = outside("cd /tmp && mkdir -p w && echo x > w/a.txt")
         self.assertEqual(found, [normalize("/tmp/w"), normalize("/tmp/w/a.txt")])
 
+    def test_cd_dash_goes_back_to_the_folder_before(self):
+        # a recorded pe-review run: into the skill's folder, back with `cd -`, then a write relative to the project
+        cmd = ("cd .construction/skills/pe-review\nls\ncd - >/dev/null\n"
+               "mkdir -p .construction/skills/pe-review/sent && mv \"$f\" .construction/skills/pe-review/sent/")
+        self.assertEqual(outside(cmd), [])
+
+    def test_cd_dash_back_out_of_the_project_still_counts(self):
+        self.assertEqual(outside("cd /tmp && cd w && cd - && mkdir x"), [normalize("/tmp/x")])
+
     def test_a_variable_the_command_sets(self):
         self.assertEqual(outside('D=/tmp/w; cp page.png "$D/page.png"'), [normalize("/tmp/w/page.png")])
 

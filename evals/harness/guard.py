@@ -260,6 +260,7 @@ def shell_write_targets(command: str, workspace: str) -> list[str]:
     variable the command never sets is skipped rather than guessed."""
     ws = normalize(workspace)
     cwd: str | None = ws
+    previous: str | None = None  # where `cd -` goes
     variables: dict[str, str] = {}
     outside: list[str] = []
     body = _HEREDOC.sub(" ", command)
@@ -303,7 +304,10 @@ def shell_write_targets(command: str, workspace: str) -> list[str]:
             continue
         cmd, args = os.path.basename(words[0]), words[1:]
         operands = [a for a in args if not a.startswith("-")]
-        if cmd == "cd":
+        if cmd == "cd" and "-" in args:  # back to the folder before the last cd (unknown when there was none)
+            cwd, previous = previous, cwd
+        elif cmd == "cd":
+            previous = cwd
             target = _expand(operands[0], variables) if operands else str(Path.home())
             if target is None:
                 cwd = None
