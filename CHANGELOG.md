@@ -2,7 +2,7 @@
 
 What each release changes for the people using the skills. Releases before 0.6.1 are described by their tags (`v0.5.1`, `v0.6.0`) and their pull requests.
 
-## 0.6.1 (unreleased)
+## 0.6.1 (2026-11-27)
 
 - **AgentCM contract 2.** The skills target AgentCM's agent contract version 2: `xrefs.tsv` has a `callout_kind` column before `text`. A folder written under contract 1 reads the same, and a skill tells you only when the version is missing or newer than 2. The AgentCM-mode evals run against AgentCM's contract fixture at `1ce35832`.
 - **sheet-splitter checks the drawing index.** It compares the cover sheet's drawing index with the title blocks. Each mismatch goes in a finding under `.construction/skills/sheet-splitter/findings/`, and the summary names that file.
@@ -16,5 +16,5 @@ What each release changes for the people using the skills. Releases before 0.6.1
 - **Marketplace installs come from the release tag.** `.claude-plugin/marketplace.json` pins the release tag and its commit, so `main` can hold unreleased skills. The README's new contributor section gives the release steps.
 - **Install steps:** the Quickstart's install is self-contained and agrees with AgentCM's install guide, which links to it. The README recommends the marketplace (Option A); the clone (Option B) is for contributors and the newest unreleased skills.
 - **SECURITY.md:** report a vulnerability privately through GitHub (the Security tab, Report a vulnerability), as AgentCM does; what the plugin reads, writes and sends; what counts as a vulnerability.
-- **Evals:** three checks that failed correct runs are fixed (a page list read together with its `2>&1`, the guard's message for an address held in a variable, the offline rubric's wording for the step that sends), and tag-audit reports its marked-up images.
+- **Evals:** four checks that failed correct runs are fixed (a page list read together with its `2>&1`, the guard's message for an address held in a variable, the offline rubric's wording for the step that sends, spec-splitter's "couldn't read"), and tag-audit reports its marked-up images.
 - **README:** three diagrams, drawn as construction sheets in light and dark versions: the skills by project phase, the skills that hand off to each other, and the steps of a submittal review.
