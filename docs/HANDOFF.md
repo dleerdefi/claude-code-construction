@@ -5,9 +5,9 @@ Written 2026-11-27, when the session that built 0.6.0 and 0.6.1 closed. From her
 ## Where things stand
 
 - **Released:** `v0.6.1` (tag on `a710f8f`, PR #36). It targets AgentCM's agent contract 2. Marketplace installs come from the tag: `.claude-plugin/marketplace.json` pins `ref` `v0.6.1` and its `sha`, and `main` can hold unreleased work.
-- **Open pull request:** #38 (docs only). The Sanibel test set now comes from its public source, not from copies in a Drive folder.
-- **Branches on GitHub:** all merged except `docs/before-public-head` (#38) and the branch holding this file. Merged branches can be deleted at any time.
-- **Tags:** `v0.5.1`, `v0.6.0`, `v0.6.1`, and eleven `archive/*` tags. What becomes of the archive tags and the early history is the owner's decision. Don't delete, move or rewrite either.
+- **After the release:** #38 (docs only) points the Sanibel test set to its public source instead of copies in a Drive folder.
+- **Branches on GitHub:** all merged except the branch holding this file. Merged branches can be deleted at any time.
+- **Tags:** `v0.5.1`, `v0.6.0`, `v0.6.1`, and older `archive/*` tags. Don't delete, move or rewrite any tag or published history: that is the owner's decision.
 
 ## How a release is made
 
@@ -31,8 +31,9 @@ The AgentCM-mode suite ran on the release branch in two lock turns, $21.89 in al
 - **Eval gaps found in the 0.6.1 work:**
   - tag-audit-and-takeoff's required Step 6, the marked-up drawings, isn't graded. A weight-0 check (`markups`) reports it. In the 0.6.1 rerun every run made the images, and `--box` was used in 5 of 6. Make it a scored check.
   - submittal-review's case doesn't check that the review gate ran. One run stopped after 6 turns and still scored 0.92. See also #30.
+  - Step 6's pixel example (`Items JSON format (pixel coordinates)`) sits above the AgentCM-mode paragraph that asks for `--box`. One online run placed its 26 images in pixels without `--box`. Put the AgentCM-mode way first.
 - **The standalone drawing-index check.** sheet-splitter's index comparison should run on its own, for folders already split and for AgentCM projects, with its own AgentCM-mode case. That case needs a cover sheet with a drawing index in AgentCM's contract fixture (AgentCM D-382, coming with D-362's fixture). Nothing is faked in the meantime.
-- **Before-public items that aren't docs** wait for deputy's ruling: the names in `.gitignore`, a filter in `split_spec_manual.py` written for one project's spec book, third-party text and templates in the Sanibel eval data, and the eval project's name in a few shipped examples.
+- **Before-public items that aren't docs** are ruled on by deputy and the owner; deputy holds the list.
 - **Issues:** #29 (a fresh clone lacks two gitignored template folders the rfi-drafter and subcontract-writer cases need), #30, #26, and the audit follow-ups #21 to #25. Also, subcontract-writer's case setup chains its steps with `&&`, so a missing input doesn't stop the run with exit 3.
 - **The labelling skill (AgentCM D-374)** waits for AgentCM's compiler.
 
@@ -47,6 +48,7 @@ The AgentCM-mode suite ran on the release branch in two lock turns, $21.89 in al
   - `--regrade <results folder>` re-grades saved runs at no cost. It reads a failed run's leftover workspace in the temp folder first, and that may have lost its files. To check a single run, run its check script with `EVAL_WORKSPACE=<run>/workspace EVAL_TRACE=<run>/trace.jsonl`.
 - **The harness needs a native `claude.exe`.** The Agent SDK refuses npm's `claude.cmd` ("Refusing to execute batch script"). If the native install is missing, put the folder holding the npm package's own `claude.exe` (inside `node_modules/@anthropic-ai/claude-code/bin`) first on `PATH` for the harness command.
 - **The eval guard lets `curl` reach only the case's stand-in address, written out in the command.** A skill's commands carry `api_url`'s value; a URL held in a shell variable is refused.
+- **The one-command send** (`curl --fail-with-body … && mkdir -p … && mv …`, in `reference/agentcm-mode.md`) is POSIX shell. Skills run Bash, as Git Bash on Windows; a skill that ever runs under PowerShell needs its own form of it.
 - **A fresh worktree lacks gitignored inputs** (#29): `evals/plugin/_fixtures/synthetic/templates` and the Sanibel `generated` folder. Copy them from a worktree that has them, or a case fails on setup.
 - **The marketplace entry is a `url` source over HTTPS.** A `github` source clones over SSH and fails for anyone without a GitHub SSH key.
 - **Test installs** go in a throwaway `CLAUDE_CONFIG_DIR` outside the system's temp folder, never in your own config.
@@ -54,8 +56,8 @@ The AgentCM-mode suite ran on the release branch in two lock turns, $21.89 in al
 
 ## What I'd do next
 
-1. Merge #38 once deputy rules, and the before-public items that aren't docs once deputy and the owner have ruled.
-2. 0.6.2: score the two eval gaps above, use `abbreviations.tsv` once AgentCM's fixture arrives, and add the pe-review hardening. Run the whole AgentCM-mode suite on the release branch.
+1. The before-public items that aren't docs, as deputy and the owner rule.
+2. 0.6.2: score the two eval gaps above, use `abbreviations.tsv` once AgentCM's fixture arrives, and add the pe-review hardening. Run the whole AgentCM-mode suite on the release branch. At 0.6.1's prices (one partial suite cost $21.89), the full suite (17 cases, 3 runs each) is two lock turns and passes $25, so it needs deputy's word first.
 3. The standalone drawing-index check, when AgentCM's fixture has its cover sheet.
 
 ## The skills worker
