@@ -1,14 +1,25 @@
-# Security
-
-<!-- TODO (David, AgentCM plan decision D7): the security contact. Align this file's wording with AgentCM's SECURITY.md when it lands. -->
+# Security policy
 
 ## Reporting a vulnerability
 
-Please don't open a public issue. Report it privately to **[security contact to be added]**. Say what you found, how to reproduce it, and which version of the plugin you ran (`version` in `.claude-plugin/plugin.json`).
+Please never report a vulnerability in a public issue, a discussion or a pull request. Report it privately, through GitHub: on the repository's page, open the **Security** tab and choose **Report a vulnerability**. Only you and the maintainers see the report and what is said about it. No email address is published for this.
+
+Please include:
+
+- the plugin's version (`version` in `.claude-plugin/plugin.json`, or `claude plugin list`), your operating system, and the skill you ran;
+- what an attacker can do, and the steps that show it;
+- for a problem with a document, a small PDF made for the purpose, never a client's drawings or specifications.
+
+Please give us a chance to fix it before you tell anyone else. We will tell you when a fix is out.
 
 ## Supported versions
 
-Only the latest release gets fixes. Marketplace installs update when a new version is released. A clone updates with `git pull`.
+Fixes go into the latest release only. Marketplace installs update when a new version is released; a clone updates with `git pull`.
+
+| Version | Gets security fixes |
+| --- | --- |
+| The latest release | Yes |
+| Any earlier release | No: update to the latest |
 
 ## What the plugin does on your machine
 
@@ -22,6 +33,16 @@ The plugin is a set of Claude Code skills and the Python scripts they run. It ha
   - With AgentCM, two skills use AgentCM's local API at the `api_url` in `.construction/database.yaml`, on 127.0.0.1 (`reference/agentcm-mode.md`). schedule-extractor and tag-audit-and-takeoff send to its three write endpoints. schedule-extractor also makes its one read, a schedule's rows, for the Excel round trip.
   - code-researcher uses Claude Code's web search to confirm which code edition a jurisdiction has adopted, and the code's exact wording.
   - Nothing else goes out from the plugin. What Claude Code itself sends (the documents it reads, under your own account) is governed by your Claude Code settings and Anthropic's terms.
+
+## What counts as a vulnerability
+
+Some examples:
+
+- a skill or script that writes outside the project folder, `.construction/skills/` and its own environment, or under `.construction/` outside `skills/`;
+- a skill that reads AgentCM's database, or sends anything to a place the Network list above doesn't name;
+- a crafted PDF, Word or Excel file that makes a script do more than read it.
+
+A problem in Claude Code, Python or the packages in `requirements.txt` themselves should go to them. If you are not sure, send it to us.
 
 ## Keeping your documents private
 
