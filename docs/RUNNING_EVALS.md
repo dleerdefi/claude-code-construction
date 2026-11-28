@@ -6,10 +6,7 @@ The evals check that the skills produce correct outputs, first on a small built-
 
 The real-document evals use the plans and specifications for **Sanibel Fire and Rescue Station 172** (Sanibel, Florida; 100% Construction Documents issued January 5, 2024). The PDFs are large, so they are downloaded separately:
 
-Download the two Google Drive folders:
-
-- **Plans** (four PDFs): https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t
-- **Specifications** (two PDFs): https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj
+The Sanibel Fire and Rescue District publishes the bid set with its Invitation to Bid 24-001: https://sfrd.specialdistrict.org/itb-24-001. Download the four drawing PDFs and the two specification volumes listed below. This repository doesn't host copies.
 
 | Document | File | Contents | Size |
 |----------|------|----------|------|

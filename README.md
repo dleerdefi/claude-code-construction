@@ -116,10 +116,7 @@ Every skill has an eval case that passed on Windows with Sonnet through the eval
 
 ### Test documents
 
-The evals run on the plans and specifications of Sanibel Fire and Rescue Station 172 (Sanibel, Florida; 100% Construction Documents, January 2024), which are publicly available. To run the real-document cases yourself, download the two folders and place the PDFs under `evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/`:
-
-- Plans (four drawing sets): https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t
-- Specifications (two project manual volumes): https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj
+The evals run on the plans and specifications of Sanibel Fire and Rescue Station 172 (Sanibel, Florida; 100% Construction Documents, January 2024), which are publicly available. To run the real-document cases yourself, download the bid set from the Sanibel Fire and Rescue District, which publishes it with its Invitation to Bid 24-001 (https://sfrd.specialdistrict.org/itb-24-001), and place the PDFs under `evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/`. [`docs/RUNNING_EVALS.md`](docs/RUNNING_EVALS.md#get-test-documents) names the six files.
 
 [Running Evals](docs/RUNNING_EVALS.md) has the file list, where each goes, and the commands. Without the downloads the real-document cases are skipped, not failed.
 
