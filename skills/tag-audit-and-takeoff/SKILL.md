@@ -181,9 +181,10 @@ box per view, from the `## view` headings in `.construction/sheets/<sheet>.txt`
 (each heading gives the view's area as x, y, w, h), or quadrants
 (`0 0 0.5 0.5`, `0.5 0 0.5 0.5`, `0 0.5 0.5 0.5`, `0.5 0.5 0.5 0.5`) for a
 sheet without views. If `crop.sh` refuses a box as too large to read (exit 2),
-split it in four and crop those. Keep each PNG with its box: a point at pixel
-(px, py) in a crop of box (x, y, w, h) sized W × H pixels is at sheet position
-(x + px / W × w, y + py / H × h).
+split it in four and crop those. Keep each PNG with its box (`crop.sh` writes
+the box into the PNG's name): a point a fraction fx across and fy down a crop of
+box (x, y, w, h) is at sheet position (x + fx × w, y + fy × h). Take x, y, w, h
+from the name of the PNG the tag is seen in; no step needs the image's size.
 
 The views or quadrants cover the whole sheet. Never crop only around the tags
 the sheet's text names: a tag drawn as linework, with no text layer, has no
@@ -288,9 +289,11 @@ Items JSON format (pixel coordinates):
 Convert normalized 0-1 coordinates to pixels using sheet image dimensions.
 
 **In AgentCM mode** the base images are the `crop.sh` PNGs from Step 2, one
-marked-up image per box: give `--base` the crop's path and the items' pixel
-positions within that crop (sheet position minus the box's x and y, divided by
-its w and h, times the image's width and height). The crops live in AgentCM's
+marked-up image per box: give `--base` the crop's path, `--box` its box
+(`--box x y w h`, from the PNG's name), and the items' sheet positions (0 to 1,
+as the QTO has them) as `x` and `y`. The script places them on the crop by the
+image's own size, and refuses an item outside the box (exit 2): that tag is on
+another crop. The crops live in AgentCM's
 `.construction/crops/`; write the marked-up PNGs to the project directory.
 
 **If PDF is available**, also create native PDF annotations:
@@ -479,7 +482,7 @@ coverage. Gaps on sheets: [list]." No schedule → report raw counts.
 **Allowed scripts — exhaustive list.** Only execute these scripts during this skill:
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` — rasterize a sheet PDF page to PNG (flat file mode)
 - AgentCM's `.construction/crop.sh` / `crop.ps1` (a box of a sheet as a PNG), in AgentCM mode
-- `scripts/markup_tags.py` — sheet markup with tag highlights
+- `scripts/markup_tags.py` — sheet markup with tag highlights (`--box`: items at sheet positions, on a crop of that box)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py` — native PDF annotations
 - `scripts/qto_to_xlsx.py` — QTO Excel export (6-sheet workbook; computes and prints confirmed, to confirm and possible total, and lists rejected tags apart; refuses a tag listed twice)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log schedule/drawing count mismatches to the Issue Registry (command and severity mapping in construction-guide)

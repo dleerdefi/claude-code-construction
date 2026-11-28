@@ -16,7 +16,28 @@ sys.path.insert(0, str(Path(__file__).parent))
 from shared import safe_output_path
 
 
-def markup_tags(base_path, items_json, output, color="blue", label_style="numbered"):
+def to_pixels(items, box, size):
+    """Items at sheet positions (0 to 1 from the sheet's top left) to pixels in a crop of `box` (x, y, w, h, the
+    crop's area of the sheet) whose image is `size` (width, height) pixels. A box shape's width and height scale the
+    same way; a circle's radius stays in pixels. An item outside the box is refused: it is not on this crop."""
+    bx, by, bw, bh = box
+    width, height = size
+    out = []
+    for i, item in enumerate(items, 1):
+        x, y = float(item["x"]), float(item["y"])
+        if not (bx - 1e-9 <= x <= bx + bw + 1e-9 and by - 1e-9 <= y <= by + bh + 1e-9):
+            raise ValueError(f"item {i} ({item.get('label', '')}) at sheet position ({x}, {y}) is outside the "
+                             f"crop's box (x {bx}, y {by}, w {bw}, h {bh}): it is not on this crop")
+        p = dict(item, x=round((x - bx) / bw * width), y=round((y - by) / bh * height))
+        if "width" in item:
+            p["width"] = round(float(item["width"]) / bw * width)
+        if "height" in item:
+            p["height"] = round(float(item["height"]) / bh * height)
+        out.append(p)
+    return out
+
+
+def markup_tags(base_path, items_json, output, color="blue", label_style="numbered", box=None):
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
@@ -27,6 +48,12 @@ def markup_tags(base_path, items_json, output, color="blue", label_style="number
         items = json.load(f)
 
     img = Image.open(base_path).convert("RGBA")
+    if box:
+        try:
+            items = to_pixels(items, box, img.size)
+        except ValueError as e:
+            print(f"ERROR: {e}")
+            sys.exit(2)
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
@@ -86,5 +113,8 @@ if __name__ == "__main__":
     parser.add_argument("--color", default="blue",
                         choices=["red", "blue", "green", "yellow", "orange"])
     parser.add_argument("--label-style", default="numbered", choices=["numbered", "custom"])
+    parser.add_argument("--box", nargs=4, type=float, metavar=("X", "Y", "W", "H"),
+                        help="the base image is a crop of this area of the sheet (0 to 1, as crop.sh names it); "
+                             "the items' x and y are then sheet positions, not pixels")
     args = parser.parse_args()
-    markup_tags(args.base, args.items, args.output, args.color, args.label_style)
+    markup_tags(args.base, args.items, args.output, args.color, args.label_style, args.box)
