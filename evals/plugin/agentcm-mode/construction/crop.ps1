@@ -22,6 +22,7 @@ $sheets = @{
   'A-103' = @('drawings/A-103.pdf', 1)
   'A-601' = @('drawings/A-601.pdf', 1)
   'A-602' = @('drawings/A-602.pdf', 1)
+  'G-001' = @('drawings/G-001.pdf', 1)
 }
 if (-not $sheets.ContainsKey($Sheet)) { Fail "no sheet named $Sheet; the sheets are listed in .construction/INDEX.md" 1 }
 $pdf = $sheets[$Sheet][0]

@@ -1,3 +1,9 @@
 from	x	y	view	kind	to	detail	target	how	found	callout_kind	text
 A-101	0.742	0.120	-	callout	A-102	5	sheet	accepted	yes	detail	5/A-102
 A-101	0.050	0.850	-	mention	A-102	5	sheet	text	yes	-	SEE 5/A-102
+G-001	0.100	0.120	-	list	G-001	-	sheet	text	-	-	G-001
+G-001	0.100	0.140	-	list	A-101	-	sheet	text	-	-	A101
+G-001	0.100	0.160	-	list	A-102	-	sheet	text	-	-	A-102
+G-001	0.100	0.180	-	list	A-103	-	sheet	text	-	-	A-103
+G-001	0.100	0.220	-	list	A-601	-	sheet	text	-	-	A-601
+G-001	0.100	0.240	-	list	A-602	-	sheet	text	-	-	A-602

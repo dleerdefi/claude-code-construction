@@ -1,0 +1,12 @@
+# G-001 DRAWING INDEX: a drawing list at 0.100 0.060 0.260 0.206 (x y w h), from the sheet's text: one line per row of text, its position y, then the cells by column; the table's own header rows come first. schedule_id=none
+y	x0.100	x0.200
+0.060		DRAWING INDEX
+0.100	SHEET	TITLE
+0.120	G-001	COVER SHEET
+0.140	A101	FLOOR PLAN
+0.160	A-102	FLOOR PLAN
+0.180	A-103	ROOF PLAN
+0.200	A-104	REFLECTED CEILING PLAN
+0.220	A-601	DOOR SCHEDULE
+0.240	A-602	WINDOW SCHEDULE
+0.260	S-101	FOUNDATION PLAN
