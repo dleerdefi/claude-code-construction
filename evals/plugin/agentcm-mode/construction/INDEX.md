@@ -44,7 +44,7 @@ Each table found on a sheet, in its own file. From: the sheet's text, or a sched
 | File | Sheet | Kind | Title | Rows | From | schedule_id |
 |---|---|---|---|---|---|---|
 | schedules/A-601-1.tsv | A-601 | schedule | DOOR SCHEDULE | 17 | text | none |
-| schedules/A-602-1.tsv | A-602 | window | WINDOW SCHEDULE | 15 | ingested | b72c42a7-5fa6-4ab9-a33e-1e998b83d6d1 |
+| schedules/A-602-1.tsv | A-602 | window | WINDOW SCHEDULE | 15 | ingested | 557b336c-b69a-4166-ab57-72f822e70f25 |
 | schedules/G-001-1.tsv | G-001 | drawing list | DRAWING INDEX | 10 | text | none |
 
 ## Specification sections (2)
