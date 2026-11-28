@@ -29,7 +29,7 @@ The facts below are from the project manual cover and title pages.
 
 ## Getting the Drawings and Specifications
 
-The PDFs are not in the repository. The Sanibel Fire and Rescue District publishes the bid set with its Invitation to Bid 24-001 (https://sfrd.specialdistrict.org/itb-24-001). Download the files and place them, with their names unchanged, in `01 - Drawings/` and `02 - Specifications/`.
+The PDFs are not in the repository. The Sanibel Fire and Rescue District posted the bid documents with its Invitation to Bid 24-001 (https://sfrd.specialdistrict.org/itb-24-001). Download the files and place them, with their names unchanged, in `01 - Drawings/` and `02 - Specifications/`.
 
 [`docs/RUNNING_EVALS.md`](../../../docs/RUNNING_EVALS.md#get-test-documents) lists each file with its page count and size. Git ignores everything inside those two folders.
 
