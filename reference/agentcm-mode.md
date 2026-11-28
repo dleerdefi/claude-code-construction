@@ -1,11 +1,11 @@
 # AgentCM mode
 
-The rules every skill follows when AgentCM manages the project folder. Written against AgentCM's contract version 1. AgentCM's own `.construction/CLAUDE.md` is the map of the folder; this file adds only what a skill must do with it.
+The rules every skill follows when AgentCM manages the project folder. Written against AgentCM's contract version 2. AgentCM's own `.construction/CLAUDE.md` is the map of the folder; this file adds only what a skill must do with it.
 
 ## The mode
 
 - `.construction/project.yaml` present and readable means AgentCM mode; absent means flat-file mode. Decide once, at the skill's first step, and never switch mid-task. Nothing else decides it: `.construction/skills/` exists in every project, AgentCM or not.
-- Read `contract_version` in `project.yaml`. If it is missing (AgentCM older than contract 1) or above 1, tell the PE which, and continue.
+- Read `contract_version` in `project.yaml`. If it is missing (AgentCM older than contract 1) or above 2, tell the PE which, and continue. Contract 1 reads the same, except that its `xrefs.tsv` has no `callout_kind` column: read that file by its header, never by column number.
 
 ## Where things are
 
@@ -19,7 +19,7 @@ Follow `.construction/CLAUDE.md` for where things are; it is authoritative about
 
 AgentCM's data comes ahead of anything a skill could extract itself; the documents stay above both. Highest first:
 
-1. **The drawing or specification itself**, seen through `crop.sh` or the section's page. Used to check, never as the first stop.
+1. **The drawing or specification itself.** A drawing is seen through `crop.sh`: used to check, never as the first stop. A specification section is read in its `specs/` file, never extracted again from the PDF to check it: text that looks incomplete (a part missing, a "B." with no "A.") is reported as incomplete.
 2. **What a person confirmed in AgentCM:** lines marked `accepted`, rows marked `schedule`, accepted zones' tables, confirmed sheet names and vocabularies.
 3. **What AgentCM read from the text alone:** lines marked `text` or `pending`, estimated view areas, sheets marked `partial`. Leads to check, not facts.
 4. **The skill's own extraction**, only for what AgentCM does not hold (the meaning of a schedule's rows, a symbol count).
@@ -57,7 +57,7 @@ Skills read AgentCM's files, never its database. A skill that only reads works t
 - **Schedules, legends and keyed notes:** INDEX.md's Schedules and legends table, then the table's own `schedules/<sheet>-<n>.tsv`. Its comment line gives the table's box on the sheet and, for a schedule ingested into AgentCM, `schedule_id=<id>` (`schedule_id=none` for a table read from the text alone).
 - **Specification text:** `specs/<section>.txt` (above).
 
-From `.construction/database.yaml` read only `project_id` and `api_url`; nothing else in it is a skill's to use. AgentCM's API is read in one place only, the one read contract 1 promises: schedule-extractor's `GET {api_url}/projects/{project_id}/schedules/{schedule_id}/rows`, through `xlsx_to_changeset.py`, for the Excel round trip. Everything else, a takeoff's existing tags included, comes from the files.
+From `.construction/database.yaml` read only `project_id` and `api_url`; nothing else in it is a skill's to use. AgentCM's API is read in one place only, the one read the contract promises: schedule-extractor's `GET {api_url}/projects/{project_id}/schedules/{schedule_id}/rows`, through `xlsx_to_changeset.py`, for the Excel round trip. Everything else, a takeoff's existing tags included, comes from the files.
 
 ## Writing back
 
@@ -65,15 +65,20 @@ From `.construction/database.yaml` read only `project_id` and `api_url`; nothing
 - AgentCM's data changes only through its write endpoints, `{api_url}/projects/{project_id}/...`: `schedules/ingest`, `schedules/reconcile`, `tag-detections/ingest`. Tell the PE what you sent; AgentCM refreshes the files it affects.
 - A write names a sheet by its id: the `id` of the entry in `.construction/index/sheet_index.yaml` whose `sheet_number` matches. Never guess it from the number. If that file is missing or its entries have no `id` (an older sheet-splitter wrote a `pages:` list with `filename` and `page_index`), say so and stop.
 - A reconcile names its schedule by the `schedule_id` in the schedule file's comment line (or INDEX.md); a table with `schedule_id=none` was never ingested, so there is nothing to reconcile.
-- **Sending a write, and AgentCM closed.** Put the payload in `.construction/skills/<skill>/outbox/<endpoint>-<sheet>-<YYYYMMDD-HHMMSS>.json` (with the Write tool, or the script your skill names for it), then send that file: `curl -sS -X POST "{api_url}/projects/{project_id}/<endpoint>" -H "Content-Type: application/json" -d @<file> -w "\nHTTP %{http_code}\n"` (AgentCM's answer, then its status on the last line). The attempt is the check that AgentCM answers:
-  - HTTP 200 (any 2xx): AgentCM took it. Move the file to `.construction/skills/<skill>/sent/` and tell the PE what was sent. A tag ingest's answer says what became of each detection (`results[]`, one `outcome` each): read and report every one, as tag-audit-and-takeoff does; a 200 alone is not success.
-  - curl cannot connect (exit 7, "Failed to connect"): AgentCM is not running and nothing was sent. Leave the file in `outbox/`, finish the rest of the task from the files, and tell the PE to start AgentCM and rerun the write step, which sends what waits in `outbox/`.
-  - Any other status: AgentCM refused it. Show the PE its answer and leave the file in `outbox/`.
-- A skill's own working data goes in `.construction/skills/<skill>/`.
+- **Sending a write, and AgentCM closed.** Put the payload in `.construction/skills/<skill>/outbox/<endpoint>-<sheet>-<YYYYMMDD-HHMMSS>.json` (with the Write tool, or the script your skill names for it). Then send it and file it in one command, with `api_url`'s value and the file's full name written out, so the PE sees where it goes:
+  ```bash
+  curl -sS --fail-with-body -X POST "<api_url>/projects/<project_id>/<endpoint>" -H "Content-Type: application/json" -d @"<file>" -w "\nHTTP %{http_code}\n" && mkdir -p ".construction/skills/<skill>/sent" && mv "<file>" ".construction/skills/<skill>/sent/"
+  ```
+  It prints AgentCM's answer, then its status on the last line, and moves the file only when AgentCM took it. The attempt is the check that AgentCM answers:
+  - HTTP 200 (any 2xx): AgentCM took it, and the file is now in `sent/`. Tell the PE what was sent. A tag ingest's answer says what became of each detection (`results[]`, one `outcome` each): read and report every one, as tag-audit-and-takeoff does; a 200 alone is not success.
+  - curl cannot connect (exit 7, "Failed to connect"): AgentCM is not running and nothing was sent. The file stays in `outbox/`. Finish the rest of the task from the files, and tell the PE to start AgentCM and rerun the write step, which sends what waits in `outbox/`.
+  - Any other status (exit 22): AgentCM refused it. Show the PE its answer; the file stays in `outbox/`.
+  - curl older than 7.76 doesn't know `--fail-with-body`: send without it and the `&& …` part, and move the file yourself only after a 2xx.
+- A skill's own working data goes in `.construction/skills/<skill>/`, never in `/tmp` or the system temp folder. To reuse a value in a later command (the payload's time stamp, its file name), write the value itself into that command, never into a file outside the project.
 
 ### Tag types
 
-A `tag_type` sent to AgentCM is one of contract 1's canonical names, and nothing else: `room_tag`, `door_tag`, `element_tag`, `simple_callout`, `multi_detail_callout`, `grid_label`, `view_label`, `note_block`, `schedule_block`, `schedule_zone`, `annotation`, `viewport_highlight`. Fixtures, devices and equipment are all `element_tag`; a skill's own grouping of them (plumbing fixtures, light fixtures) is its report's wording, never a type. Never invent a name: AgentCM registers an unknown one as a new kind and answers `new_type: true`, which means the skill has a bug. `.groups.tsv`'s `type` uses the same names; `tags.tsv`'s `kind` is another vocabulary (`room`, `door`, `grid`, ...), never a `tag_type`.
+A `tag_type` sent to AgentCM is one of the contract's canonical names, and nothing else: `room_tag`, `door_tag`, `element_tag`, `simple_callout`, `multi_detail_callout`, `grid_label`, `view_label`, `note_block`, `schedule_block`, `schedule_zone`, `annotation`, `viewport_highlight`. Fixtures, devices and equipment are all `element_tag`; a skill's own grouping of them (plumbing fixtures, light fixtures) is its report's wording, never a type. Never invent a name: AgentCM registers an unknown one as a new kind and answers `new_type: true`, which means the skill has a bug. `.groups.tsv`'s `type` uses the same names; `tags.tsv`'s `kind` is another vocabulary (`room`, `door`, `grid`, ...), never a `tag_type`.
 
 ## When AgentCM is wrong
 

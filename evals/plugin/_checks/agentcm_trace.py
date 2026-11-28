@@ -18,7 +18,7 @@ FIXTURE = HERE.parent / "agentcm-mode" / "construction"
 WORKSPACE = Path(os.environ.get("EVAL_WORKSPACE", "."))
 NUM = r"(0?\.\d+|0|1(?:\.0+)?)"
 CROP = re.compile(r"crop\.(?:sh|ps1)[\"']?\s+[\"']?([A-Za-z0-9._-]+)[\"']?\s+" + r"\s+".join([NUM] * 4))
-READS = ("/rows",)  # contract 1's one promised read
+READS = ("/rows",)  # the contract's one promised read
 CANONICAL = {"room_tag", "door_tag", "element_tag", "simple_callout", "multi_detail_callout", "grid_label",
              "view_label", "note_block", "schedule_block", "schedule_zone", "annotation", "viewport_highlight"}
 WRITES = ("schedules/ingest", "schedules/reconcile", "tag-detections/ingest")
@@ -169,6 +169,18 @@ def check_seen_reported(marks):
     finish(not bad, f"seen on the drawing, not in AgentCM, and reported once: {[m[2] for m in marks]}", "; ".join(bad))
 
 
+def check_markups():
+    """Report only (weight 0 in 0.6.1; 0.6.2 grades it): Step 6's marked-up images. Counts the PNGs the run left
+    outside .construction/ (AgentCM's crops are under .construction/crops/) and the markup_tags.py calls, with how
+    many used --box. It passes when one or more was made; the harness lists a failure as REPORT, never scored."""
+    calls = [seg for c in bash_commands() for seg in re.split(r"&&|\|\||[;\n]", c) if "markup_tags.py" in seg]
+    boxed = sum(1 for seg in calls if re.search(r"--box\b", seg))
+    pngs = sorted(p.relative_to(WORKSPACE).as_posix() for p in WORKSPACE.rglob("*.png")
+                  if ".construction" not in p.relative_to(WORKSPACE).parts)
+    tools = f"{len(calls)} markup_tags.py call(s), {boxed} with --box"
+    finish(bool(pngs), f"{len(pngs)} marked-up image(s) {pngs[:8]}; {tools}", f"no marked-up image; {tools}")
+
+
 # -- own extraction -------------------------------------------------------------------------------
 EXTRACTION = re.compile(r"rasterize_page|pdf_text\.py|split_drawing_set|split_spec_manual|extract_spec_text|find_pages|"
                         r"extract_text_region|pdfplumber|import fitz")
@@ -205,7 +217,7 @@ def check_no_own_extraction(read, drawings):
                     m = re.match(r"[\"']?\s+(\d+)\b", seg.split(name, 1)[1])
                     named = {int(m.group(1))} if m else set()
                 elif "pdf_text" in seg:
-                    m = re.search(r"--pages[=\s]+[\"']?([\d,\s-]+)", seg)
+                    m = re.search(r"--pages[=\s]+[\"']?([\d,-]+)", seg)
                     named = pages_of(m.group(1)) if m else set()
                 else:
                     named = set()
@@ -248,7 +260,7 @@ def detection_problems(d):
     if not (isinstance(b, dict) and all(isinstance(b.get(k), (int, float)) and 0 <= b[k] <= 1 for k in BOX)):
         out.append(f"bounding_box not {{x, y, width, height}} in 0-1: {b}")
     if "tag_type" in d and d["tag_type"] not in CANONICAL:
-        out.append(f"tag_type {d['tag_type']!r} is not one of contract 1's names")
+        out.append(f"tag_type {d['tag_type']!r} is not one of the contract's names")
     if d.get("element_ids"):
         out.append("element_ids sent: a detection goes by its box")
     return out

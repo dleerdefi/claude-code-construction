@@ -97,6 +97,21 @@ class AllowedUrls(unittest.TestCase):
             f'curl -sS -X POST "{API}/tag-detections/ingest" -H "Content-Type: application/json" '
             f'-d @".construction/skills/tag-audit-and-takeoff/outbox/tag-detections-ingest-A-101-20261012-040000.json"'))
 
+    def test_send_and_move_in_one_command_is_allowed(self):
+        # reference/agentcm-mode.md, Sending a write: send the outbox file and move it to sent/ in one command
+        f = ".construction/skills/schedule-extractor/outbox/schedules-ingest-A-601-20261127-120000.json"
+        self.assertTrue(self.allowed(
+            f'curl -sS --fail-with-body -X POST "{API}/schedules/ingest" -H "Content-Type: application/json" '
+            f'-d @"{f}" -w "\\nHTTP %{{http_code}}\\n" && mkdir -p ".construction/skills/schedule-extractor/sent" '
+            f'&& mv "{f}" ".construction/skills/schedule-extractor/sent/"'))
+
+    def test_an_address_held_in_a_variable_is_refused_with_the_reason(self):
+        # the 2026-10-28 run 1 read api_url into $API; the old message said curl was banned outright, and it gave up
+        d = decide("Bash", {"command": 'curl -sS -X POST "$API/projects/p1/schedules/ingest" -d @x.json'}, STUB)
+        self.assertFalse(d.allow)
+        self.assertIn("http://127.0.0.1:47817/", d.reason)
+        self.assertIn("written out", d.reason)
+
     def test_only_in_a_case_that_lists_the_address(self):
         self.assertFalse(self.allowed(f'curl -sS "{API}/schedules/s1/rows"', POLICY))
 

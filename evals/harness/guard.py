@@ -157,6 +157,11 @@ def decide(tool_name: str, tool_input: dict, policy: Policy) -> Decision:
             m = re.search(pattern, command, re.IGNORECASE)
             if m and pattern == NETWORK and curl_allowed(command, policy):
                 continue
+            if m and pattern == NETWORK and m.group(0).lower() == "curl" and policy.allow_urls:
+                # say what would pass: a run told only "curl is not allowed" gives up on a write it could send
+                return Decision(False, "Blocked by the eval guard: curl may reach only "
+                                + ", ".join(policy.allow_urls) + ", written out in the command (not held in a "
+                                "variable), with no option that sends it elsewhere")
             if m:
                 return Decision(False, f"Blocked by the eval guard: {why} ({m.group(0)}) is not allowed in an eval run")
         for p in shell_paths(command):

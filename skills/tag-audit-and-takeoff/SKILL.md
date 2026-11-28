@@ -67,7 +67,7 @@ User provides: (1) tag type — e.g., "plumbing fixtures", "doors",
 Confirm scope before proceeding.
 
 **REQUIRED: Tag type resolution (AgentCM mode).** The `tag_type` sent to
-AgentCM is one of contract 1's canonical names, listed in
+AgentCM is one of the contract's canonical names, listed in
 `${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md` (Tag types), and nothing
 else. Never invent one, and never send the takeoff's grouping as a type:
 - room tags → `room_tag`; door tags → `door_tag`
@@ -104,7 +104,9 @@ files (never its API; the same whether AgentCM is open or closed):
   kind of that tag (`room` for room_tag, `door` for door_tag; for element_tag,
   the codes in the takeoff's scope). A `tags.tsv` line is a point (`x y`): one
   inside a `.groups.tsv` box of the type is that group, the same tag, whatever
-  its text's word order ("101 OFFICE" there is "OFFICE 101" in `.groups.tsv`).
+  its text says: a group's text is AgentCM's label, worded its own way and
+  liable to change ("315 LOUNGE" in `tags.tsv` can read "315 - LOUNGE"
+  there), so match by the box, never by the text.
   One inside no such box gets the box Step 8 gives a tag: around its own lines
   in the sheet's `.tsv` (the lines its text is made of, at that point)
 - **pending:** the lines of `.construction/sheets/<sheet>.tsv` with the
@@ -179,9 +181,10 @@ box per view, from the `## view` headings in `.construction/sheets/<sheet>.txt`
 (each heading gives the view's area as x, y, w, h), or quadrants
 (`0 0 0.5 0.5`, `0.5 0 0.5 0.5`, `0 0.5 0.5 0.5`, `0.5 0.5 0.5 0.5`) for a
 sheet without views. If `crop.sh` refuses a box as too large to read (exit 2),
-split it in four and crop those. Keep each PNG with its box: a point at pixel
-(px, py) in a crop of box (x, y, w, h) sized W × H pixels is at sheet position
-(x + px / W × w, y + py / H × h).
+split it in four and crop those. Keep each PNG with its box (`crop.sh` writes
+the box into the PNG's name): a point a fraction fx across and fy down a crop of
+box (x, y, w, h) is at sheet position (x + fx × w, y + fy × h). Take x, y, w, h
+from the name of the PNG the tag is seen in; no step needs the image's size.
 
 The views or quadrants cover the whole sheet. Never crop only around the tags
 the sheet's text names: a tag drawn as linework, with no text layer, has no
@@ -286,9 +289,11 @@ Items JSON format (pixel coordinates):
 Convert normalized 0-1 coordinates to pixels using sheet image dimensions.
 
 **In AgentCM mode** the base images are the `crop.sh` PNGs from Step 2, one
-marked-up image per box: give `--base` the crop's path and the items' pixel
-positions within that crop (sheet position minus the box's x and y, divided by
-its w and h, times the image's width and height). The crops live in AgentCM's
+marked-up image per box: give `--base` the crop's path, `--box` its box
+(`--box x y w h`, from the PNG's name), and the items' sheet positions (0 to 1,
+as the QTO has them) as `x` and `y`. The script places them on the crop by the
+image's own size, and refuses an item outside the box (exit 2): that tag is on
+another crop. The crops live in AgentCM's
 `.construction/crops/`; write the marked-up PNGs to the project directory.
 
 **If PDF is available**, also create native PDF annotations:
@@ -331,12 +336,17 @@ JSON, and AgentCM checks each detection.
 **AgentCM mode:** write each sheet's payload, `{"sheet_id": "{sheet_id}", "detections": [...]}`,
 to `.construction/skills/tag-audit-and-takeoff/outbox/tag-detections-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json`
 and send it as `${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md` says under
-Writing back; if AgentCM is closed, the payload waits there and the PE is told:
+Writing back: one command that sends the file and moves it to `sent/` when
+AgentCM takes it, with the values of `api_url` and `project_id` and the file's
+full name written in. If AgentCM is closed, the payload waits in `outbox/` and
+the PE is told:
 ```bash
-curl -sS -X POST "{api_url}/projects/{project_id}/tag-detections/ingest" \
+curl -sS --fail-with-body -X POST "<api_url>/projects/<project_id>/tag-detections/ingest" \
   -H "Content-Type: application/json" \
   -d @".construction/skills/tag-audit-and-takeoff/outbox/tag-detections-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json" \
-  -w "\nHTTP %{http_code}\n"
+  -w "\nHTTP %{http_code}\n" \
+  && mkdir -p ".construction/skills/tag-audit-and-takeoff/sent" \
+  && mv ".construction/skills/tag-audit-and-takeoff/outbox/tag-detections-ingest-<sheet>-<YYYYMMDD-HHMMSS>.json" ".construction/skills/tag-audit-and-takeoff/sent/"
 ```
 
 Each detection: `{ bounding_box, tag_text, tag_type, confidence, view_type, room_id }`.
@@ -370,7 +380,7 @@ holds one entry per detection, in order (`index` is its place in
   there, redraw the box around them and send that detection once more; its
   answer is the outcome. No text at all in that area: the tag is seen on the
   drawing, not in AgentCM (below), `ingest` `no_free_text`.
-- `new_type: true` on any entry: a type outside contract 1's list was sent,
+- `new_type: true` on any entry: a type outside the contract's list was sent,
   a bug in this skill. Say so: name the type, and tell the PE a new tag kind
   was created in AgentCM by mistake.
 - HTTP 400 (its message names the detection's index) or 404 (an unknown
@@ -472,7 +482,7 @@ coverage. Gaps on sheets: [list]." No schedule → report raw counts.
 **Allowed scripts — exhaustive list.** Only execute these scripts during this skill:
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` — rasterize a sheet PDF page to PNG (flat file mode)
 - AgentCM's `.construction/crop.sh` / `crop.ps1` (a box of a sheet as a PNG), in AgentCM mode
-- `scripts/markup_tags.py` — sheet markup with tag highlights
+- `scripts/markup_tags.py` — sheet markup with tag highlights (`--box`: items at sheet positions, on a crop of that box)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py` — native PDF annotations
 - `scripts/qto_to_xlsx.py` — QTO Excel export (6-sheet workbook; computes and prints confirmed, to confirm and possible total, and lists rejected tags apart; refuses a tag listed twice)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log schedule/drawing count mismatches to the Issue Registry (command and severity mapping in construction-guide)

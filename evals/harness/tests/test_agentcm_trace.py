@@ -76,8 +76,8 @@ class Checks(unittest.TestCase):
         self.assertIn("not A-101's", out)
 
     def test_tag_ingest_sends_contract_1_names_by_the_box(self):
-        for bad, words in ((dict(DET, tag_type="qto_room_tag"), "not one of contract 1's names"),
-                           (dict(DET, tag_type="plumbing_fixture"), "not one of contract 1's names"),
+        for bad, words in ((dict(DET, tag_type="qto_room_tag"), "not one of the contract's names"),
+                           (dict(DET, tag_type="plumbing_fixture"), "not one of the contract's names"),
                            (dict(DET, element_ids=["e1"]), "goes by its box")):
             self.run.requests(req("POST", "tag-detections/ingest", {"sheet_id": A101, "detections": [bad]}))
             code, out = outcome(t.check_tag_ingest, ["A-101"])
@@ -106,7 +106,9 @@ class Checks(unittest.TestCase):
                   '"Specifications/Project Manual.pdf" 1 --dpi 100 --output ".construction/skills/code-researcher/pages/manual_p1.png"; '
                   'ls .construction/skills/code-researcher/pages',
                   f'{PY} {TK}/pdf_text.py" "Specifications/Project Manual.pdf" --pages 1',
-                  f'{PY} {TK}/pdf_text.py" --pages 1 Specifications/Project\\ Manual.pdf')  # a shell-escaped space
+                  f'{PY} {TK}/pdf_text.py" --pages 1 Specifications/Project\\ Manual.pdf',  # a shell-escaped space
+                  # the 2026-10-28 run 2: page 1, then 2>&1, which is no page 2
+                  f'{PY} {TK}/pdf_text.py" "Specifications/Project Manual.pdf" --pages 1 2>&1 | head -40')
         self.assertEqual(outcome(t.check_no_own_extraction, read, drawings)[0], 0)
         for bad in (f'{PY} {TK}/pdf_text.py" "Specifications/Project Manual.pdf"; ls .construction/skills',  # the 10:38 run
                     f'{PY} {TK}/pdf_text.py" "Specifications/Project Manual.pdf" --pages 1-2',
@@ -235,6 +237,24 @@ class Checks(unittest.TestCase):
         got, out = outcome(t.check_takeoff_twice, accepted=1, pending=1, seen_marks=[mark])
         self.assertEqual(got, 1, out)
         self.assertIn("drawn tags not seen: ['run 2: a101-stair-107']", out)
+
+    def test_markups_are_counted_for_the_report(self):
+        # 0.6.1, report-only (weight 0): Step 6's marked-up images, and whether markup_tags.py ran with --box
+        self.bash("ls .construction/crops")
+        code, out = outcome(t.check_markups)
+        self.assertEqual(code, 1)
+        self.assertIn("no marked-up image", out)
+        crops = self.run.ws / ".construction" / "crops"
+        crops.mkdir(parents=True)
+        (crops / "A-101_0_0_0.5_0.5.png").write_bytes(b"png")  # AgentCM's crop, not a markup
+        (self.run.ws / "A-101_tags_marked.png").write_bytes(b"png")
+        self.bash('"$PY" "${CLAUDE_SKILL_DIR}/scripts/markup_tags.py" --base ".construction/crops/A-101_0_0_0.5_0.5.png" '
+                  '--box 0 0 0.5 0.5 --items ".construction/skills/tag-audit-and-takeoff/items.json" '
+                  '--output "A-101_tags_marked.png" --color blue')
+        code, out = outcome(t.check_markups)
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 marked-up image(s) ['A-101_tags_marked.png']", out)
+        self.assertIn("1 markup_tags.py call(s), 1 with --box", out)
 
     def test_seen_reported_offline(self):
         mark = ("A-101", (0.797, 0.297, 0.066, 0.027), "a101-stair-107")
