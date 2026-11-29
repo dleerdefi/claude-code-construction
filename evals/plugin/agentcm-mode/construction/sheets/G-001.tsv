@@ -1,0 +1,21 @@
+x	y	w	h	source	tag	how	label	para	view	zone	text
+0.100	0.060	0.150	0.012	ocr	schedule_zone	accepted	-	p1	-	-	DRAWING INDEX
+0.100	0.100	0.040	0.006	ocr	schedule_zone	accepted	-	p2	-	-	SHEET
+0.200	0.100	0.160	0.006	ocr	schedule_zone	accepted	-	p11	-	-	TITLE
+0.100	0.120	0.040	0.006	ocr	schedule_zone	accepted	-	p3	-	-	G-001
+0.200	0.120	0.160	0.006	ocr	schedule_zone	accepted	-	p12	-	-	COVER SHEET
+0.100	0.140	0.040	0.006	ocr	schedule_zone	accepted	-	p4	-	-	A101
+0.200	0.140	0.160	0.006	ocr	schedule_zone	accepted	-	p13	-	-	FLOOR PLAN
+0.100	0.160	0.040	0.006	ocr	schedule_zone	accepted	-	p5	-	-	A-102
+0.200	0.160	0.160	0.006	ocr	schedule_zone	accepted	-	p14	-	-	FLOOR PLAN
+0.100	0.180	0.040	0.006	ocr	schedule_zone	accepted	-	p6	-	-	A-103
+0.200	0.180	0.160	0.006	ocr	schedule_zone	accepted	-	p15	-	-	ROOF PLAN
+0.100	0.200	0.040	0.006	ocr	schedule_zone	accepted	-	p7	-	-	A-104
+0.200	0.200	0.160	0.006	ocr	schedule_zone	accepted	-	p16	-	-	REFLECTED CEILING PLAN
+0.100	0.220	0.040	0.006	ocr	schedule_zone	accepted	-	p8	-	-	A-601
+0.200	0.220	0.160	0.006	ocr	schedule_zone	accepted	-	p17	-	-	DOOR SCHEDULE
+0.100	0.240	0.040	0.006	ocr	schedule_zone	accepted	-	p9	-	-	A-602
+0.200	0.240	0.160	0.006	ocr	schedule_zone	accepted	-	p18	-	-	WINDOW SCHEDULE
+0.100	0.260	0.040	0.006	ocr	schedule_zone	accepted	-	p10	-	-	S-101
+0.200	0.260	0.160	0.006	ocr	schedule_zone	accepted	-	p19	-	-	FOUNDATION PLAN
+0.880	0.920	0.060	0.020	ocr	-	-	-	p20	-	-	G-001

@@ -1,0 +1,22 @@
+# G-001 COVER SHEET
+# drawings/G-001.pdf, page 1. Text: complete. One paragraph per line in reading order: paragraph, x, y (0 to 1 from the top left), text; a long one goes on in lines without a position. Each line of text with its box: G-001.tsv
+p1	0.100	0.060	DRAWING INDEX
+p2	0.100	0.100	SHEET
+p3	0.100	0.120	G-001
+p4	0.100	0.140	A101
+p5	0.100	0.160	A-102
+p6	0.100	0.180	A-103
+p7	0.100	0.200	A-104
+p8	0.100	0.220	A-601
+p9	0.100	0.240	A-602
+p10	0.100	0.260	S-101
+p11	0.200	0.100	TITLE
+p12	0.200	0.120	COVER SHEET
+p13	0.200	0.140	FLOOR PLAN
+p14	0.200	0.160	FLOOR PLAN
+p15	0.200	0.180	ROOF PLAN
+p16	0.200	0.200	REFLECTED CEILING PLAN
+p17	0.200	0.220	DOOR SCHEDULE
+p18	0.200	0.240	WINDOW SCHEDULE
+p19	0.200	0.260	FOUNDATION PLAN
+p20	0.880	0.920	G-001
