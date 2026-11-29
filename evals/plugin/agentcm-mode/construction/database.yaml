@@ -5,7 +5,7 @@ connection:
   host: "stub.invalid"
   database: "agentcm_fixture"
   user: "agentcm_reader"
-project_id: "19a7b2be-04fb-4170-8f10-f888ed19b676"
+project_id: "6eadcc15-a437-454f-861a-9ccc5cce1236"
 query_wrappers:
   bash: ".construction/query.sh"
   powershell: ".construction/query.ps1"

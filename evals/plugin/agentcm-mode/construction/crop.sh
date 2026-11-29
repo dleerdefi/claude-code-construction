@@ -21,6 +21,7 @@ case "$sheet" in
   'A-103') pdf='drawings/A-103.pdf'; page=1 ;;
   'A-601') pdf='drawings/A-601.pdf'; page=1 ;;
   'A-602') pdf='drawings/A-602.pdf'; page=1 ;;
+  'G-001') pdf='drawings/G-001.pdf'; page=1 ;;
   *) echo "crop: no sheet named $sheet; the sheets are listed in .construction/INDEX.md" >&2; exit 1 ;;
 esac
 default_bin=''
