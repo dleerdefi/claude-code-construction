@@ -156,9 +156,10 @@ run's card and counts once. The same confirmed, to confirm and possible total.
 `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_SKILL_DIR}/scripts/schedule_gaps.py"`. From AgentCM's
 files it writes `.construction/skills/tag-audit-and-takeoff/schedule_gaps.md`, every kind matched on kind and code
 together, doors and rooms first: (1) scheduled, with no tag found; (2) tags in no list (Step 1's `not in any
-schedule`). Report its totals lines and the file. A code in list 1 is "not found in AgentCM's index", never
-missing: tell the PE to check each on the drawings before calling it a gap, and offer to do it with Steps 2-4.
-Never do that check unasked.
+schedule`); then the schedule tables with no confirmed codes, not compared. A pending element tag carries no
+kind, so it matches a scheduled code of any element kind. Report its totals lines and the file. A code in list 1
+is "not found in AgentCM's index", never missing: tell the PE to check each on the drawings before calling it a
+gap, and offer to do it with Steps 2-4. Never do that check unasked.
 
 **Before proceeding to Step 2, report coverage and get confirmation:**
 "Existing coverage: {N} sheets have {M} accepted, {P} pending detections

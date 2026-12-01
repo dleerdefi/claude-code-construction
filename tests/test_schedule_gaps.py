@@ -167,7 +167,8 @@ class ScheduleGaps(unittest.TestCase):
         _, report = self.run_script(root)
         grid = report.split("## grid", 1)[1].split("\n## ", 1)[0]
         self.assertIn("2 accepted tags", grid)
-        self.assertIn("no schedule of this kind in AgentCM's files", grid)
+        self.assertIn("no confirmed schedule of this kind in AgentCM's files", grid)
+        self.assertNotIn("no schedule of this kind", report)
         self.assertNotIn("### ", grid)
         self.assertNotIn("10 (S-101)", grid)
 
@@ -197,7 +198,29 @@ class ScheduleGaps(unittest.TestCase):
         self.assertEqual(sum(len(k["scheduled"]) for k in data["kinds"].values()), 0)
         self.assertEqual(sorted(t["code"] for k in data["kinds"].values() for t in k["unlisted"]), ["D-906", "R-902"])
         _, report = self.run_script(root)
-        self.assertEqual(report.count("no schedule of this kind in AgentCM's files"), 2)
+        self.assertEqual(report.count("no confirmed schedule of this kind in AgentCM's files"), 2)
+
+    def unconfirmed_section(self, report):
+        return report.split("## Schedule tables with no confirmed codes in AgentCM's files", 1)[1].split("\n## ", 1)[0]
+
+    def test_table_with_no_schedule_line_is_listed(self):
+        index = (INDEX.replace("## Schedules and legends (3)", "## Schedules and legends (4)")
+                 + "| schedules/A-905-1.tsv | A-905 | schedule | HARDWARE SCHEDULE | 4 | text | none |\n")
+        root = self.project(FULL, index=index)
+        self.assertEqual(self.analyse(root)["unconfirmed_tables"], [{"title": "HARDWARE SCHEDULE", "sheet": "A-905"}])
+        _, report = self.run_script(root)
+        section = self.unconfirmed_section(report)
+        self.assertIn("HARDWARE SCHEDULE (A-905)", section)
+        self.assertIn("Confirm schedule identifiers", section)
+        self.assertIn("one confirmed table and one not", section)
+
+    def test_table_on_a_sheet_with_schedule_lines_is_not_listed(self):
+        root = self.project(FULL)
+        self.assertEqual(self.analyse(root)["unconfirmed_tables"], [])
+        _, report = self.run_script(root)
+        section = self.unconfirmed_section(report)
+        for title in ("DOOR SCHEDULE", "ROOM FINISH SCHEDULE", "PLUMBING FIXTURE SCHEDULE"):
+            self.assertNotIn(title, section)
 
 
 if __name__ == "__main__":
