@@ -183,21 +183,25 @@ def check_markups():
 
 def check_schedule_gaps(expected, tables):
     """The plan-against-schedule report: schedule_gaps.py ran, and its report gives each kind of the fixture its
-    totals (`expected`: {kind: (scheduled, accepted tags, in no list, "no schedule" | "no tags" | "")}) and lists
-    each of `tables` ((title, sheet): a schedule table on a sheet with no confirmed code) under its section."""
+    totals (`expected`: {kind: (scheduled, accepted tags, in no list, "no schedule" | "no accepted" | "",
+    not found)}, the no-accepted kinds with their not-found codes as one count) and lists each of `tables`
+    ((title, sheet): a schedule table on a sheet with no confirmed code) under its section."""
     report = WORKSPACE / ".construction" / "skills" / "tag-audit-and-takeoff" / "schedule_gaps.md"
     ran = any("schedule_gaps.py" in c for c in bash_commands())
     if not report.is_file():
         finish(False, "", f"no {report.relative_to(WORKSPACE).as_posix()}; schedule_gaps.py run: {ran}")
     text = report.read_text(encoding="utf-8")
-    lines = {"no schedule": "no confirmed schedule of this kind in AgentCM's files", "no tags": "no tags of this kind in AgentCM's files"}
     bad = []
-    for kind, (sched, acc, unlisted, line) in expected.items():
+    for kind, (sched, acc, unlisted, line, not_found) in expected.items():
         part = text.split(f"\n## {kind if kind != '-' else '- (kind not set)'}\n", 1)
-        totals = next((l for l in part[1].splitlines() if l.startswith("Totals:")), "") if len(part) > 1 else ""
-        want = [f"Totals: {sched} scheduled", f" {acc} accepted tag", f", {unlisted} in no list"] + ([lines[line]] if line else [])
-        if not totals or any(w not in totals for w in want):
-            bad.append(f"{kind}: {totals or 'no section'} (expected {want})")
+        body = part[1].split("\n## ", 1)[0] if len(part) > 1 else ""
+        totals = next((l for l in body.splitlines() if l.startswith("Totals:")), "")
+        want = [f"Totals: {sched} scheduled", f" {acc} accepted tag", f", {unlisted} in no list"]
+        said = {"no schedule": "no confirmed schedule of this kind in AgentCM's files",
+                "no accepted": f"no accepted tags of this kind yet: {not_found} scheduled codes not found in "
+                               "AgentCM's index; review this kind's tags in AgentCM first"}.get(line)
+        if not totals or any(w not in totals for w in want) or (said and said not in body):
+            bad.append(f"{kind}: {totals or 'no section'} (expected {want + ([said] if said else [])})")
     section = text.split("\n## Schedule tables with no confirmed codes in AgentCM's files\n", 1)
     listed = section[1].split("\n## ", 1)[0] if len(section) > 1 else ""
     bad += [f"unconfirmed table not listed: {title} ({sheet})" for title, sheet in tables

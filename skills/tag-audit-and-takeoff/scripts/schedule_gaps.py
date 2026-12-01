@@ -9,11 +9,13 @@ Two lists, matched on kind and code together, never on code alone (most door num
    them); found as text only (a `text` line of the kind, with the other kinds that schedule the same code);
    not found in AgentCM's index. Grouped by kind and by schedule, as INDEX.md names it, with its sheet.
 2. Tags in no list: each accepted line whose kind and code no schedule lists (the takeoff's
-   "not in any schedule" group).
+   "not in any schedule" group); a line of kind `-` is in it only when no schedule of any kind lists its code.
 
 Each kind gets its totals first. A kind with no `schedule` line gets its count of tags and the line "no
-confirmed schedule of this kind in AgentCM's files"; a kind with a schedule and no tags, "no tags of this kind in
-AgentCM's files". Last, the schedule tables INDEX.md names whose sheet has no `schedule` line: read as tables
+confirmed schedule of this kind in AgentCM's files". A kind with scheduled codes and no accepted tag of its own
+gets one line counting its not-found codes ("no accepted tags of this kind yet: ..."), and lists only its other
+states. A pending text matches when any one word of it equals the code; a pending element tag carries no kind,
+so it matches a code of any element kind. Last, the schedule tables INDEX.md names whose sheet has no `schedule` line: read as tables
 but not confirmed, so not compared (no key column is read and no kind is guessed from a title).
 Doors and rooms come first. A tag on any sheet counts; no thresholds, no fuzzy matching. The ingested row type
 `fixture` is `plumbing_fixture`; no other kind is renamed. Finding nothing proves nothing.
@@ -39,7 +41,10 @@ UNCONFIRMED_NOTE = ("AgentCM read these as tables, but no code of theirs is conf
                     "Confirming a table in AgentCM's Confirm schedule identifiers brings its codes into this report. "
                     "This goes by sheet: a sheet with one confirmed table and one not shows as confirmed, and its "
                     "other table is not listed here.")
-NO_TAGS = "no tags of this kind in AgentCM's files"
+NO_ACCEPTED = ("no accepted tags of this kind yet: {n} scheduled codes not found in AgentCM's index; review this "
+               "kind's tags in AgentCM first")
+PENDING_NOTE = ("A pending text matches when any one word of it equals the code, and a pending element tag carries "
+                "no kind, so it matches a code of any element kind.")
 RULE = ("Finding nothing proves nothing: \"not found in AgentCM's index\" says what AgentCM's files hold, not that "
         "the tag does not exist. Check each code of list 1 on the drawings before calling it a gap.")
 
@@ -165,11 +170,12 @@ def analyse(construction):
             kinds[k]["scheduled"].append(entry)
         elif t["how"] == "accepted":
             kinds[k]["accepted_tags"] += 1
-            if k not in scheduled_kinds.get(code, set()):
+            # kind `-`: a code any schedule lists is in list 1 as "accepted, kind not set", not in no list
+            if not (code in scheduled_kinds if k == "-" else k in scheduled_kinds.get(code, set())):
                 kinds[k]["unlisted"].append({"code": code, "sheet": t.get("sheet", "").strip()})
     for k, v in kinds.items():
         v["counts"] = {s: sum(1 for e in v["scheduled"] if e["state"] == s) for s in STATES}
-        v["no_tags"] = v["has_schedule"] and not v["accepted_tags"] and v["counts"][NOT_FOUND] == len(v["scheduled"])
+        v["collapsed"] = v["has_schedule"] and not v["accepted_tags"]  # by accepted tags, no threshold
     confirmed_sheets = {t.get("sheet", "").strip() for t in tags if t["how"] == "schedule"}
     unconfirmed = [{"title": title, "sheet": sheet} for _, sheet, title in schedule_table(construction)
                    if sheet not in confirmed_sheets]
@@ -187,23 +193,32 @@ def totals(k, v):
     tags = f"{v['accepted_tags']} accepted tag{'' if v['accepted_tags'] == 1 else 's'}, {len(v['unlisted'])} in no list"
     if not v["has_schedule"]:
         return f"Totals: 0 scheduled. {tags}. Nothing to compare: {NO_SCHEDULE}."
-    line = f"Totals: {len(v['scheduled'])} scheduled (" + "; ".join(f"{c[s]} {s}" for s in STATES) + f"). {tags}."
-    return line + (f" Nothing to compare: {NO_TAGS}." if v["no_tags"] else "")
+    return f"Totals: {len(v['scheduled'])} scheduled (" + "; ".join(f"{c[s]} {s}" for s in STATES) + f"). {tags}."
+
+
+def collapsed_line(v):
+    """A kind with scheduled codes and no accepted tag of its own: its not-found codes as one count."""
+    return NO_ACCEPTED.format(n=v["counts"][NOT_FOUND]) if v["collapsed"] else ""
 
 
 def render(data):
     out = ["# Plan against schedule: scheduled items with no tag found, and tags in no list", "",
            "From AgentCM's files (tags.tsv, INDEX.md, schedules/, the sheets' pending tags). Matched on kind and "
-           "code together, never on code alone. A tag on any sheet counts.", "", RULE, ""]
+           "code together, never on code alone. " + PENDING_NOTE + " A tag on any sheet counts.", "", RULE, ""]
     kinds = data["kinds"]
     if not kinds:
         out += ["No identifiers in tags.tsv: nothing to compare.", ""]
         return "\n".join(out + unconfirmed_lines(data))
     for k, v in kinds.items():
         out += [f"## {k}" if k != "-" else "## - (kind not set)", "", totals(k, v), ""]
-        if not v["has_schedule"] or v["no_tags"]:
+        if not v["has_schedule"]:
             continue
         listed = [e for e in v["scheduled"] if e["state"] != ACCEPTED]
+        if v["collapsed"]:
+            out += [collapsed_line(v), ""]
+            listed = [e for e in listed if e["state"] != NOT_FOUND]
+            if not listed:
+                continue
         out += ["### 1. Scheduled, with no tag found", ""]
         if not listed:
             out += ["None: every scheduled code has an accepted tag of this kind.", ""]
@@ -218,6 +233,8 @@ def render(data):
                             "each kind and may be the other one)")
                 out.append(f"- {e['code']}: {e['state']}{note}")
             out.append("")
+        if v["collapsed"]:
+            continue  # no accepted tag of this kind, so none in no list
         out += ["### 2. Tags in no list", ""]
         out += [f"- {t['code']} ({t['sheet']})" for t in v["unlisted"]] or ["None."]
         out.append("")
@@ -238,7 +255,7 @@ def main(argv=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(data), encoding="utf-8", newline="\n")
     for k, v in data["kinds"].items():
-        print(f"{k}: {totals(k, v)}")
+        print(f"{k}: {totals(k, v)}" + (f" {collapsed_line(v)}." if v["collapsed"] else ""))
     if not data["kinds"]:
         print("No identifiers in tags.tsv: nothing to compare.")
     tables = data["unconfirmed_tables"]

@@ -153,13 +153,13 @@ AgentCM's answer: a tag sent again comes back `already_held` with the first
 run's card and counts once. The same confirmed, to confirm and possible total.
 
 **Plan against schedule (REQUIRED, once per takeoff):** run
-`"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_SKILL_DIR}/scripts/schedule_gaps.py"`. From AgentCM's
-files it writes `.construction/skills/tag-audit-and-takeoff/schedule_gaps.md`, every kind matched on kind and code
-together, doors and rooms first: (1) scheduled, with no tag found; (2) tags in no list (Step 1's `not in any
-schedule`); then the schedule tables with no confirmed codes, not compared. A pending element tag carries no
-kind, so it matches a scheduled code of any element kind. Report its totals lines and the file. A code in list 1
-is "not found in AgentCM's index", never missing: tell the PE to check each on the drawings before calling it a
-gap, and offer to do it with Steps 2-4. Never do that check unasked.
+`"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_SKILL_DIR}/scripts/schedule_gaps.py"`. It writes
+`.construction/skills/tag-audit-and-takeoff/schedule_gaps.md` from AgentCM's files, kind and code together:
+(1) scheduled, no tag found; (2) tags in no list (Step 1's `not in any schedule`); unconfirmed schedule tables.
+A pending element tag carries no kind, so it matches a code of any element kind. Exit 2 (no `tags.tsv`): say the
+report is skipped for that reason, and go on. Report its totals lines and the file. A code in list 1 is "not
+found in AgentCM's index", never missing: tell the PE to check each on the drawings before calling it a gap, and
+offer to do it with Steps 2-4. Never do that check unasked.
 
 **Before proceeding to Step 2, report coverage and get confirmation:**
 "Existing coverage: {N} sheets have {M} accepted, {P} pending detections
