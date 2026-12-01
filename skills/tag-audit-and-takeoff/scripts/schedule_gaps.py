@@ -11,8 +11,10 @@ Two lists, matched on kind and code together, never on code alone (most door num
 2. Tags in no list: each accepted line whose kind and code no schedule lists (the takeoff's
    "not in any schedule" group).
 
-Each kind gets its totals first. A kind with no schedule gets its count of tags and the line "no schedule of
-this kind in AgentCM's files"; a kind with a schedule and no tags, "no tags of this kind in AgentCM's files".
+Each kind gets its totals first. A kind with no `schedule` line gets its count of tags and the line "no
+confirmed schedule of this kind in AgentCM's files"; a kind with a schedule and no tags, "no tags of this kind in
+AgentCM's files". Last, the schedule tables INDEX.md names whose sheet has no `schedule` line: read as tables
+but not confirmed, so not compared (no key column is read and no kind is guessed from a title).
 Doors and rooms come first. A tag on any sheet counts; no thresholds, no fuzzy matching. The ingested row type
 `fixture` is `plumbing_fixture`; no other kind is renamed. Finding nothing proves nothing.
 
@@ -31,7 +33,12 @@ ACCEPTED, NOT_SET, PENDING, TEXT, NOT_FOUND = ("accepted", "accepted, kind not s
 STATES = (ACCEPTED, NOT_SET, PENDING, TEXT, NOT_FOUND)
 RENAME = {"fixture": "plumbing_fixture"}  # the only name that differs across sources
 TAG_TYPE = {"room": "room_tag", "door": "door_tag"}  # every other kind is an element tag
-NO_SCHEDULE = "no schedule of this kind in AgentCM's files"
+NO_SCHEDULE = "no confirmed schedule of this kind in AgentCM's files"
+UNCONFIRMED = "Schedule tables with no confirmed codes in AgentCM's files"
+UNCONFIRMED_NOTE = ("AgentCM read these as tables, but no code of theirs is confirmed, so none is compared above. "
+                    "Confirming a table in AgentCM's Confirm schedule identifiers brings its codes into this report. "
+                    "This goes by sheet: a sheet with one confirmed table and one not shows as confirmed, and its "
+                    "other table is not listed here.")
 NO_TAGS = "no tags of this kind in AgentCM's files"
 RULE = ("Finding nothing proves nothing: \"not found in AgentCM's index\" says what AgentCM's files hold, not that "
         "the tag does not exist. Check each code of list 1 on the drawings before calling it a gap.")
@@ -163,7 +170,16 @@ def analyse(construction):
     for k, v in kinds.items():
         v["counts"] = {s: sum(1 for e in v["scheduled"] if e["state"] == s) for s in STATES}
         v["no_tags"] = v["has_schedule"] and not v["accepted_tags"] and v["counts"][NOT_FOUND] == len(v["scheduled"])
-    return {"kinds": kinds}
+    confirmed_sheets = {t.get("sheet", "").strip() for t in tags if t["how"] == "schedule"}
+    unconfirmed = [{"title": title, "sheet": sheet} for _, sheet, title in schedule_table(construction)
+                   if sheet not in confirmed_sheets]
+    return {"kinds": kinds, "unconfirmed_tables": unconfirmed}
+
+
+def unconfirmed_lines(data):
+    tables = data["unconfirmed_tables"]
+    return ([f"## {UNCONFIRMED}", "", UNCONFIRMED_NOTE, ""]
+            + ([f"- {t['title']} ({t['sheet']})" for t in tables] or ["None."]) + [""])
 
 
 def totals(k, v):
@@ -182,7 +198,7 @@ def render(data):
     kinds = data["kinds"]
     if not kinds:
         out += ["No identifiers in tags.tsv: nothing to compare.", ""]
-        return "\n".join(out)
+        return "\n".join(out + unconfirmed_lines(data))
     for k, v in kinds.items():
         out += [f"## {k}" if k != "-" else "## - (kind not set)", "", totals(k, v), ""]
         if not v["has_schedule"] or v["no_tags"]:
@@ -205,7 +221,7 @@ def render(data):
         out += ["### 2. Tags in no list", ""]
         out += [f"- {t['code']} ({t['sheet']})" for t in v["unlisted"]] or ["None."]
         out.append("")
-    return "\n".join(out)
+    return "\n".join(out + unconfirmed_lines(data))
 
 
 def main(argv=None):
@@ -225,6 +241,8 @@ def main(argv=None):
         print(f"{k}: {totals(k, v)}")
     if not data["kinds"]:
         print("No identifiers in tags.tsv: nothing to compare.")
+    tables = data["unconfirmed_tables"]
+    print(f"{UNCONFIRMED}: " + ("; ".join(f"{t['title']} ({t['sheet']})" for t in tables) or "none"))
     print(f"Report: {out.as_posix()}")
     print(RULE)
     return 0
