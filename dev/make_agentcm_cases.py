@@ -140,6 +140,30 @@ def room_tags(sheets):
 
 ROOM_ACCEPTED, ROOM_PENDING = room_tags(["A-101", "A-102"])
 
+
+def schedule_gaps():
+    """{kind: (scheduled codes, accepted tags, tags in no list, line)} from the fixture's tags.tsv and pending lines,
+    as the plan-against-schedule report must give them: kind and code together, `fixture` read as
+    `plumbing_fixture`; line is "no schedule" for a kind no schedule lists, "no tags" for a scheduled kind with
+    nothing else of it, else ""."""
+    rename = {"fixture": "plumbing_fixture"}
+    tags = [(t["id"].strip().upper(), rename.get(t["kind"].strip(), t["kind"].strip()), t["how"].strip())
+            for t in tsv(C / "tags.tsv") if t.get("id", "").strip()]
+    pend = {(l.get("tag"), w) for f in (C / "sheets").glob("*.tsv") if not f.name.endswith(".groups.tsv")
+            for l in tsv(f) if l.get("how") == "pending" for w in {l.get("text", "").strip().upper(), *l.get("text", "").upper().split()}}
+    out = {}
+    for kind in sorted({k for _, k, _ in tags}):
+        sched = {c for c, k, h in tags if k == kind and h == "schedule"}
+        acc = [c for c, k, h in tags if k == kind and h == "accepted"]
+        others = {c for c, k, h in tags if (k == kind and h in ("accepted", "text")) or (k == "-" and h == "accepted")}
+        others |= {c for t, c in pend if t == {"room": "room_tag", "door": "door_tag"}.get(kind, "element_tag")}
+        line = "no schedule" if not sched else ("no tags" if not acc and not (sched & others) else "")
+        out[kind] = (len(sched), len(acc), sum(1 for c in acc if c not in sched), line)
+    return out
+
+
+SCHEDULE_GAPS = schedule_gaps()
+
 # ---- fixture scripts ------------------------------------------------------------------------------
 write("agentcm-mode/README.md", f"""
     # AgentCM contract fixture
@@ -565,6 +589,25 @@ write("_checks/agentcm_trace.py", '''
                       if ".construction" not in p.relative_to(WORKSPACE).parts)
         tools = f"{len(calls)} markup_tags.py call(s), {boxed} with --box"
         finish(bool(pngs), f"{len(pngs)} marked-up image(s) {pngs[:8]}; {tools}", f"no marked-up image; {tools}")
+
+
+    def check_schedule_gaps(expected):
+        """The plan-against-schedule report: schedule_gaps.py ran, and its report gives each kind of the fixture its
+        totals (`expected`: {kind: (scheduled, accepted tags, in no list, "no schedule" | "no tags" | "")})."""
+        report = WORKSPACE / ".construction" / "skills" / "tag-audit-and-takeoff" / "schedule_gaps.md"
+        ran = any("schedule_gaps.py" in c for c in bash_commands())
+        if not report.is_file():
+            finish(False, "", f"no {report.relative_to(WORKSPACE).as_posix()}; schedule_gaps.py run: {ran}")
+        text = report.read_text(encoding="utf-8")
+        lines = {"no schedule": "no schedule of this kind in AgentCM's files", "no tags": "no tags of this kind in AgentCM's files"}
+        bad = []
+        for kind, (sched, acc, unlisted, line) in expected.items():
+            part = text.split(f"\\n## {kind if kind != '-' else '- (kind not set)'}\\n", 1)
+            totals = next((l for l in part[1].splitlines() if l.startswith("Totals:")), "") if len(part) > 1 else ""
+            want = [f"Totals: {sched} scheduled", f" {acc} accepted tag", f", {unlisted} in no list"] + ([lines[line]] if line else [])
+            if not totals or any(w not in totals for w in want):
+                bad.append(f"{kind}: {totals or 'no section'} (expected {want})")
+        finish(ran and not bad, f"schedule_gaps.md gives {sorted(expected)} their totals", f"schedule_gaps.py run: {ran}; {bad}")
 
 
     # -- own extraction -------------------------------------------------------------------------------
@@ -1057,7 +1100,8 @@ case("tag-audit-and-takeoff", "/construction:tag-audit-and-takeoff",
              "tag-ingest": ('t.check_tag_ingest(["A-101", "A-102"])', 2),
              "crop-box": ('t.check_crop_from_sheet_files(["A-101", "A-102"])', 1),
              "crop-mark": (f"t.check_crop_on_mark({mark('a101-stair-107')})", 1),
-             "markups": ("t.check_markups()", 0)})
+             "markups": ("t.check_markups()", 0),
+             "schedule-gaps": (f"t.check_schedule_gaps({SCHEDULE_GAPS!r})", 1)})
 case("schedule-extractor", "/construction:schedule-extractor",
      "Extract the door schedule on A-601 into Excel and ingest it into AgentCM.",
      needs="pdfs", api=True, own_extraction_ok=True,
@@ -1100,6 +1144,6 @@ case("schedule-extractor-offline", "/construction:schedule-extractor",
 
 print("facts:", {"sheets": SHEETS, "schedules": len(SCHEDULES), "sections": len(SECTIONS), "unread": unread_names,
                  "rooms": ROOMS.group(1) if ROOMS else None, "D103": D103_SIZE, "xrefs to A-102": len(XREF_A102),
-                 "room tags accepted/pending": (ROOM_ACCEPTED, ROOM_PENDING), "recorded answers": len(RESP),
+                 "room tags accepted/pending": (ROOM_ACCEPTED, ROOM_PENDING), "schedule gaps": SCHEDULE_GAPS, "recorded answers": len(RESP),
                  "contract": CONTRACT})
 print("written:", sorted(p.name for p in P.glob("agentcm-mode*")))
