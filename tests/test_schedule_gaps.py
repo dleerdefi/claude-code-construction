@@ -177,8 +177,43 @@ class ScheduleGaps(unittest.TestCase):
         _, report = self.run_script(self.project(lines))
         window = report.split("## window", 1)[1].split("\n## ", 1)[0]
         self.assertIn("2 scheduled", window)
-        self.assertIn("no tags of this kind in AgentCM's files", window)
+        self.assertIn("no accepted tags of this kind yet: 2 scheduled codes not found in AgentCM's index; "
+                      "review this kind's tags in AgentCM first", window)
         self.assertNotIn("W-901", window)
+
+    def test_no_accepted_tags_collapses_not_found_and_lists_the_text_hit(self):
+        lines = [line(c, "window", "schedule", "A-903") for c in ("W-901", "W-902", "W-903")]
+        lines.append(line("W-902", "window", "text", "A-102"))
+        _, report = self.run_script(self.project(lines))
+        window = report.split("## window", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("no accepted tags of this kind yet: 2 scheduled codes not found in AgentCM's index; "
+                      "review this kind's tags in AgentCM first", window)
+        self.assertIn("- W-902: found as text only", window)
+        self.assertNotIn("W-901", window)
+        self.assertNotIn("W-903", window)
+
+    def test_multi_word_pending_text_marks_the_room_not_the_door(self):
+        lines = [line("101", "room", "schedule", "A-902"), line("101", "door", "schedule", "A-901")]
+        sheet = SHEET_TSV.splitlines()[0] + "\n0.4\t0.3\t0.06\t0.01\tocr\troom_tag\tpending\t-\tp4\t-\t-\t101 OFFICE\n"
+        data = self.analyse(self.project(lines, sheets={"A-101.tsv": sheet}))
+        self.assertEqual(self.states(data, "room")["101"], "pending, not accepted")
+        self.assertEqual(self.states(data, "door")["101"], "not found in AgentCM's index")
+
+    def test_pending_element_tag_marks_any_element_kind(self):
+        lines = [line("X-901", "window", "schedule", "A-903"), line("X-901", "equipment", "schedule", "M-901")]
+        sheet = SHEET_TSV.splitlines()[0] + "\n0.4\t0.3\t0.03\t0.01\tocr\telement_tag\tpending\t-\tp4\t-\t-\tX-901\n"
+        data = self.analyse(self.project(lines, sheets={"A-101.tsv": sheet}))
+        self.assertEqual(self.states(data, "window")["X-901"], "pending, not accepted")
+        self.assertEqual(self.states(data, "equipment")["X-901"], "pending, not accepted")
+        _, report = self.run_script(self.project(lines, sheets={"A-101.tsv": sheet}))
+        self.assertIn("any one word of it equals the code", report)
+        self.assertIn("matches a code of any element kind", report)
+
+    def test_accepted_kind_not_set_matching_a_code_is_not_in_no_list(self):
+        root = self.project(FULL + [line("D-990", "-", "accepted", "A-105")])
+        data = self.analyse(root)
+        self.assertEqual(self.states(data, "door")["D-902"], "accepted, kind not set")
+        self.assertEqual([t["code"] for t in data["kinds"]["-"]["unlisted"]], ["D-990"])
 
     def test_empty_tags_tsv(self):
         for lines in ([], None):
