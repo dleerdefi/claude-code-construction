@@ -152,6 +152,14 @@ waiting in the outbox, or, while the files have not caught up, through
 AgentCM's answer: a tag sent again comes back `already_held` with the first
 run's card and counts once. The same confirmed, to confirm and possible total.
 
+**Plan against schedule (REQUIRED, once per takeoff):** run
+`"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_SKILL_DIR}/scripts/schedule_gaps.py"`. From AgentCM's
+files it writes `.construction/skills/tag-audit-and-takeoff/schedule_gaps.md`, every kind matched on kind and code
+together, doors and rooms first: (1) scheduled, with no tag found; (2) tags in no list (Step 1's `not in any
+schedule`). Report its totals lines and the file. A code in list 1 is "not found in AgentCM's index", never
+missing: tell the PE to check each on the drawings before calling it a gap, and offer to do it with Steps 2-4.
+Never do that check unasked.
+
 **Before proceeding to Step 2, report coverage and get confirmation:**
 "Existing coverage: {N} sheets have {M} accepted, {P} pending detections
 for this tag type. {Q} sheets have zero coverage.
@@ -484,6 +492,7 @@ coverage. Gaps on sheets: [list]." No schedule → report raw counts.
 - AgentCM's `.construction/crop.sh` / `crop.ps1` (a box of a sheet as a PNG), in AgentCM mode
 - `scripts/markup_tags.py` — sheet markup with tag highlights (`--box`: items at sheet positions, on a crop of that box)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py` — native PDF annotations
+- `scripts/schedule_gaps.py` — AgentCM mode: the plan-against-schedule report (Step 1.5)
 - `scripts/qto_to_xlsx.py` — QTO Excel export (6-sheet workbook; computes and prints confirmed, to confirm and possible total, and lists rejected tags apart; refuses a tag listed twice)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log schedule/drawing count mismatches to the Issue Registry (command and severity mapping in construction-guide)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — record the QTO as a finding (Step 8)
