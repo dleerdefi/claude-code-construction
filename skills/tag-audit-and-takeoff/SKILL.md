@@ -409,8 +409,8 @@ corrections.tsv, which says nothing when the same tag is already there:
 REPORTED EARLIER. To clear one, the PE draws its text on AgentCM's canvas and
 tags it; the next run finds it pending or accepted.
 
-Report each sheet's outcomes: "A-101: 3 sent: 2 created, 1 already held (pending); 1 seen, not in AgentCM."
-Results appear as highlighted overlays in AgentCM's canvas UI.
+Report each sheet's outcomes, and each seen tag's crop path (the PNG `crop.sh` printed, its `crop` in the QTO JSON):
+"A-101: 3 sent: 2 created, 1 already held (pending); 1 seen, not in AgentCM: MECH 9, crop `<the PNG's path>`." Results appear as highlighted overlays in AgentCM's canvas UI.
 
 In both modes, once the QTO JSON is saved (below), record a finding in `.construction/skills/tag-audit-and-takeoff/findings/`:
 
@@ -438,7 +438,7 @@ number; derived instances are to confirm too. In flat-file mode nothing is
 accepted: every tag is `to_confirm`. The export computes the numbers per item
 (confirmed, to confirm, seen not in AgentCM, possible total), prints them, and
 refuses a file that lists the same tag twice or a `seen` tag without its crop.
-Report the export's lines, never your own tally, and the caveat in its words.
+Report the export's lines, never your own tally, the caveat in its words, and each seen tag's crop path.
 
 **Both modes:** Save the QTO JSON (working data) to
 `.construction/skills/tag-audit-and-takeoff/qto/{tag_type}_{timestamp}.json` and the
