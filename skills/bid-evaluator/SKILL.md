@@ -75,7 +75,6 @@ Load `references/drawing-review.md` for guidance on what to look for
 per drawing type. Vision-read key sheets to identify scope items,
 conditions, and quantities not apparent from specs. Track drawing-
 derived items separately — they differentiate thorough bidders.
-Offload reference after completing drawing review.
 
 ### 1c. User Dialogue
 Ask targeted questions to fill gaps documents can't answer. Do not
@@ -101,8 +100,8 @@ qualifications, schedule constraints.
 
 Load `references/buyout-domain.md` for domain knowledge on bid
 language interpretation, common scope splits, red flags, trade-
-specific evaluation notes, and non-price factors. Keep loaded
-through Steps 2a-2d, then offload.
+specific evaluation notes, and non-price factors. Use it
+through Steps 2a-2d.
 
 ### 2a. Normalize Pricing
 ```
@@ -209,12 +208,12 @@ Record the evaluation as a finding in `.construction/skills/bid-evaluator/findin
 
 ## Context Needs Chart
 
-| Step | Resource | Load Trigger | Offload After |
-|---|---|---|---|
-| 1b | `references/drawing-review.md` | Drawing sheets provided | Step 1b complete |
-| 2 | `references/buyout-domain.md` | Entering bid analysis | Step 2d complete |
-| 3 | `scripts/sample_input.json` | Building output JSON | Step 3 complete |
-| 5 | `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` | Step 5 | Step 5 complete |
+| Step | Resource | Load Trigger |
+|---|---|---|
+| 1b | `references/drawing-review.md` | Drawing sheets provided |
+| 2 | `references/buyout-domain.md` | Entering bid analysis |
+| 3 | `scripts/sample_input.json` | Building output JSON |
+| 5 | `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` | Step 5 |
 
 ## Gotchas (measured in eval runs)
 
