@@ -69,7 +69,7 @@ Each skill runs its scripts as shell commands through `construction-python`, so 
 
 The plugin carries a small sample project: a drawing set and a project manual. Copy `evals/plugin/_fixtures/sample-project/` from the plugin's folder (a clone, or the marketplace install's `installPath`, found as in [Validating your install](VALIDATING.md)) to a folder of your own, and open Claude Code there. Don't run skills inside the plugin's own folder: they write their output next to the documents.
 
-The real-document evals use a larger set, Sanibel Fire and Rescue Station 172, which is optional and downloaded separately from the owner's Google Drive folders: the four drawing sets from [`01 - Plans`](https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t) into the repository's `01 - Drawings/`, and both volumes from [`02 - Specifications`](https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj) into `02 - Specifications/`, with file names unchanged ([Running Evals](RUNNING_EVALS.md#get-test-documents) names its six files and has the rest).
+The real-document evals use a larger set, Sanibel Fire and Rescue Station 172, which is optional and downloaded separately from the owner's Google Drive folders: [`01 - Drawings`](https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t) (the four drawing sets) and [`02 - Specifications`](https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj) (both volumes), each into the repository folder of the same name, with file names unchanged ([Running Evals](RUNNING_EVALS.md#get-test-documents) names its six files and has the rest).
 
 ## Try It: Index Your Project
 

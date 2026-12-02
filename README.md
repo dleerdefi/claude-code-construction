@@ -131,7 +131,7 @@ The real-document evals run on the plans and specifications of Sanibel Fire and 
 - `2024-01-05 - SANIBEL FS - CD SPECS - VOL-1.pdf`
 - `2024-01-05 - SANIBEL FS - CD SPECS - VOL-2.pdf`
 
-Download them from the owner's Google Drive folders, which anyone with the link can view: `01 - Plans` (https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t) holds the four drawing sets, which go in the repository's `01 - Drawings/` folder, and `02 - Specifications` (https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj) holds both volumes, which go in `02 - Specifications/`. Keep the file names unchanged. [`docs/RUNNING_EVALS.md`](docs/RUNNING_EVALS.md#get-test-documents) gives each file's size and folder.
+Download them from the owner's Google Drive folders, which anyone with the link can view: `01 - Drawings` (https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t) holds the four drawing sets and `02 - Specifications` (https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj) holds both volumes. Put each folder's files in the repository folder of the same name, with the file names unchanged. [`docs/RUNNING_EVALS.md`](docs/RUNNING_EVALS.md#get-test-documents) gives each file's size and folder.
 
 [Running Evals](docs/RUNNING_EVALS.md) has the file list, where each goes, and the commands. Without the downloads the real-document cases are skipped, not failed.
 

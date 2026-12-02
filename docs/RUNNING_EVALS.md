@@ -6,10 +6,10 @@ The evals check that the skills produce correct outputs, first on a small built-
 
 The real-document evals use the plans and specifications for **Sanibel Fire and Rescue Station 172** (Sanibel, Florida; 100% Construction Documents issued January 5, 2024). They are optional: the smoke cases run on small sample projects built into the repository, and the `real` cases are skipped without these files. The PDFs are large, so they are downloaded separately.
 
-Download them from the owner's Google Drive folders, which anyone with the link can view:
+Download them from the owner's Google Drive folders, which anyone with the link can view. Each Drive folder has the same name as the repository folder its files go in:
 
-- `01 - Plans` holds the four drawing sets: https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t. They go in the repository's `01 - Drawings/` folder.
-- `02 - Specifications` holds both project manual volumes: https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj. They go in the repository's `02 - Specifications/` folder.
+- `01 - Drawings` holds the four drawing sets: https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t
+- `02 - Specifications` holds both project manual volumes: https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj
 
 You need the four drawing PDFs and the two specification volumes in the table below; if you can't find one, open an issue. This repository doesn't host copies.
 
@@ -22,7 +22,7 @@ You need the four drawing PDFs and the two specification volumes in the table be
 | Project Manual, Volume 1 | `2024-01-05 - SANIBEL FS - CD SPECS - VOL-1.pdf` | 798 pages, Divisions 01-14 | 6.5 MB |
 | Project Manual, Volume 2 | `2024-01-05 - SANIBEL FS - CD SPECS - VOL-2.pdf` | 694 pages | 6.8 MB |
 
-Keep the file names as downloaded: the fixture generator finds the sets by name. Place the downloaded files in these two folders, which already exist in the repo. Drive's drawings folder is named `01 - Plans`; its four PDFs go in the repository's `01 - Drawings/`, the folder the fixture generator reads:
+Keep the file names as downloaded: the fixture generator finds the sets by name. Place the downloaded files in these two folders, which already exist in the repo:
 ```
 evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/
   01 - Drawings/          ← the four drawing PDFs
