@@ -13,7 +13,7 @@ The skills ship as a Claude Code plugin named `construction` and work on Windows
 | Python 3.10 or newer | `winget install --id Python.Python.3.12 -e`, or the [python.org](https://www.python.org/downloads/) installer (the `py` launcher is fine) | `brew install python` — Apple's built-in `python3` is 3.9, too old | `sudo apt install python3 python3-venv` (or your distribution's `python3`, 3.10+, with `venv`) |
 | `git` | included in Git for Windows (`winget install --id Git.Git -e`) | `brew install git` or `xcode-select --install` | your package manager |
 
-You also need your construction project documents (drawings, specs, bids, etc.).
+You also need your construction project documents (drawings, specs, bids, etc.). No documents yet? [The Quickstart](docs/QUICKSTART.md#no-documents-yet) has a small sample project to try.
 
 ## Setup
 
@@ -118,7 +118,16 @@ Every skill has an eval case that passed on Windows with Sonnet through the eval
 
 ### Test documents
 
-The evals run on the plans and specifications of Sanibel Fire and Rescue Station 172 (Sanibel, Florida; 100% Construction Documents, January 2024), which are publicly available. To run the real-document cases yourself, download the bid set from the documents the Sanibel Fire and Rescue District posted with its Invitation to Bid 24-001 (https://sfrd.specialdistrict.org/itb-24-001), and place the PDFs under `evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/`. [`docs/RUNNING_EVALS.md`](docs/RUNNING_EVALS.md#get-test-documents) names the six files.
+The real-document evals run on the plans and specifications of Sanibel Fire and Rescue Station 172 (Sanibel, Florida; 100% Construction Documents, January 2024). They are optional: the smoke cases and a first try need only the small sample projects built into the repository. To run the real-document cases yourself, you need these six files, under `evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/`:
+
+- `SFRD #172_BID SET - Architectural Set_2024.01.05.pdf`
+- `SFRD #172_BID SET - Civil_2023.12.22.pdf`
+- `SFRD #172_BID SET - Electrical_2024.01.05.pdf`
+- `SFRD #172_BID SET - Mechanical_2024.01.05.pdf`
+- `2024-01-05 - SANIBEL FS - CD SPECS - VOL-1.pdf`
+- `2024-01-05 - SANIBEL FS - CD SPECS - VOL-2.pdf`
+
+The Sanibel Fire and Rescue District posted them with its Invitation to Bid 24-001 (https://sfrd.specialdistrict.org/itb-24-001), and that page may no longer list them. **The district's procurement page now lists Station 171's bid set (files named `SFRD #171_...`), a different building:** those files are not the test set. [`docs/RUNNING_EVALS.md`](docs/RUNNING_EVALS.md#get-test-documents) gives each file's size and folder.
 
 [Running Evals](docs/RUNNING_EVALS.md) has the file list, where each goes, and the commands. Without the downloads the real-document cases are skipped, not failed.
 

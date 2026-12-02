@@ -65,6 +65,12 @@ It writes nothing in a project folder until a skill runs there.
 
 ## Try It: Index Your Project
 
+## No Documents Yet?
+
+The plugin carries a small sample project: a drawing set and a project manual. Copy `evals/plugin/_fixtures/sample-project/` from the plugin's folder (a clone, or the marketplace install's `installPath`, found as in [Validating your install](VALIDATING.md)) to a folder of your own, and open Claude Code there. Don't run skills inside the plugin's own folder: they write their output next to the documents.
+
+The real-document evals use a larger set, Sanibel Fire and Rescue Station 172, which is optional and downloaded separately ([Running Evals](RUNNING_EVALS.md#get-test-documents) names its six files).
+
 Open Claude Code in a folder with construction documents and type:
 
 ```
