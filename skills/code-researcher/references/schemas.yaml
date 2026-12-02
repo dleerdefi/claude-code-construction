@@ -24,7 +24,7 @@ project_context:
   building_height_stories: 0
   building_gross_area_sf: 0
   sprinklered: null           # true | false | partial | unknown
-  year_of_design: ""          # infer from drawing date — determines code edition
+  year_of_design: ""          # read from the set's code summary or life-safety sheet, confirmed against the jurisdiction's adoption; the drawing date is only a hint
   ahj:                        # Authority Having Jurisdiction
     building_department: ""
     fire_marshal: ""
@@ -35,6 +35,7 @@ project_context:
 # Write to: .construction/skills/code-researcher/scope_definition.yaml
 # ═══════════════════════════════════════════════════════════════
 scope_definition:
+  confirmed: false             # true only after the user confirms the scope at 1c
   research_question: "Are there code requirements for resinous flooring that we haven't addressed?"
   target_scope:
     spec_sections:

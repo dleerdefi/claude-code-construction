@@ -21,19 +21,17 @@ Review a submittal the way an experienced Project Engineer does, then hand the P
 
 The procedure is the same for every CSI division. Your knowledge of the trade supplies the checks. `references/review-lens.md` lists what reviews most often skip: package questions, cross-trade handoffs, and code and authority questions.
 
-## Permitted Scripts
+## Allowed Scripts
 
-| Script | Location | Purpose |
-|---|---|---|
-| `find_pages.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/` | Index a large submittal once; find the pages for each element |
-| `check_review.py` | `${CLAUDE_SKILL_DIR}/scripts/` | Write review records; prove the review is complete |
-| `export_submittal_review.py` | `${CLAUDE_SKILL_DIR}/scripts/` | Build the Excel review, suggested disposition and markup items |
-| `annotate_pdf.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/` | Write review clouds and notes onto a copy of the submittal |
-| `rasterize_page.py`, `crop_region.py`, `extract_text_region.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/` | Read submittal and drawing pages |
-| `pdf_text.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/` | Text of a submittal file; of a spec page AgentCM did not read, with `--pages` |
-| `issue_manager.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/` | Log design-team questions as issues for `rfi-drafter` |
-| `write_finding.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/graph/` | A finding in `.construction/skills/submittal-review/findings/` (both modes) |
-| `corrections_append.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/` | AgentCM mode: record a correction of AgentCM's data (`reference/agentcm-mode.md`) |
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/find_pages.py` — index a large submittal once; find the pages for each element
+- `${CLAUDE_SKILL_DIR}/scripts/check_review.py` — write review records; prove the review is complete
+- `${CLAUDE_SKILL_DIR}/scripts/export_submittal_review.py` — build the Excel review, suggested disposition and markup items
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py` — write review clouds and notes onto a copy of the submittal
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py`, `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py`, `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/extract_text_region.py` — read submittal and drawing pages
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — text of a submittal file; of a spec page AgentCM did not read, with `--pages`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log design-team questions as issues for `rfi-drafter`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — a finding in `.construction/skills/submittal-review/findings/` (both modes)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
 
 Run every script through `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python"`. Double-quote every path. Do not write custom scripts or inline Python. Write every file in the review folder with the Write tool, and change one with the Edit tool. Never use a shell loop, heredoc, `echo >` or `sed -i`, even for fifteen elements that look alike. Check the files with `check_review.py --review-dir`, which names a file that is not valid JSON with its line and column, never with Python of your own. `construction-python` is always there: never probe for another Python (`python3 - <<…`, `python --version`), even with an empty program.
 
@@ -56,7 +54,7 @@ routing.json          each trade that must act: what to send, what is needed bac
 prior.json            resubmittals only: what happened to each prior finding
 ```
 
-`state.yaml` carries `status`. On restart, read it and resume at the step after the last completed one.
+`state.yaml` carries `status`: the last step completed. Each step sets it as its last action: `intake` (1), `trace` (2), `inventory` (3), `checkpoint` (4), `review` (5), `package` (6), `routing` (7), `gate` (8), then `complete` (9). On restart, read it and resume at the step after the last completed one.
 
 ---
 
@@ -110,6 +108,8 @@ A review fails most often because the right detail was never pulled. Build `trac
 3. **Governing references per element** (`cd_refs`): every sheet, detail, section cut, schedule row and spec article that governs it. Follow every cut drawn on an elevation or plan. Record in `stated` what each one states about the element (sizes, models, ratings, heights, voltages, finishes, supports).
 4. **Changes.** Apply responded RFIs, ASIs and bulletins to the trace, citing them.
 
+Set `status: trace` in `state.yaml`.
+
 ### 3. Inventory the submittal
 
 Map the submittal to the trace in `inventory.json`, both ways.
@@ -127,6 +127,8 @@ Map the submittal to the trace in `inventory.json`, both ways.
 
 A missing element or package item becomes a completeness finding. Keep this pass light; detailed reading happens in Step 5.
 
+Set `status: inventory` in `state.yaml`.
+
 ### 4. Checkpoint
 
 Show the user, in one short message:
@@ -136,6 +138,8 @@ Show the user, in one short message:
 Ask two things: confirm the facility types and jurisdiction, and whether to run `/construction:code-researcher` on those questions. A researched question can be checked. An unresearched one stays open in the report and is never answered from memory.
 
 Write confirmed facility types to `project_context.yaml` (`building.facility_types`) if they were missing. If nobody can answer (unattended run), set `unattended: true`, proceed with the inferred values, leave every question open, and say so at the top of the report.
+
+Set `status: checkpoint` in `state.yaml`.
 
 ### 5. Review
 
@@ -156,6 +160,8 @@ Reviewing an element means four things:
 
 A finding cites both sides: the requirement (sheet, detail, schedule row, spec article, RFI or ASI) and the submittal (file, page, what it shows). Write findings as described in `${CLAUDE_SKILL_DIR}/references/review-writing.md`.
 
+Set `status: review` in `state.yaml`.
+
 ### 6. Package questions, reconciliations and prior comments
 
 Yourself, in the main context:
@@ -164,6 +170,8 @@ Yourself, in the main context:
 3. **Resubmittals:** every prior finding goes into `prior.json` as closed, open or partially closed, with evidence. An unaddressed prior comment is a finding of its own.
 
 Your own findings use batch `90`: `F-90-01`, ...
+
+Set `status: package` in `state.yaml`.
 
 ### 7. Code questions and routing
 
@@ -182,6 +190,8 @@ Never state a code requirement you have not retrieved.
 
 Every coordination finding belongs to a routing row.
 
+Set `status: routing` in `state.yaml`.
+
 ### 8. Gate
 
 ```bash
@@ -199,6 +209,8 @@ It fails when any of these is true:
 - a prior finding is unaccounted for.
 
 Fix every gap and re-run until it passes. Do not report before it passes. If something truly cannot be verified, record it as unverifiable with what is missing; that is part of the review, and it goes in the report.
+
+Set `status: gate` in `state.yaml`.
 
 ### 9. Report
 
@@ -230,7 +242,7 @@ Step 1 reads this file on the next review in the project.
 
 ## Rules
 
-- The contract documents govern. Precedence and the RFI and submittal authority rules are in `pe-review`'s `references/pe_review_rules.md`.
+- The contract documents govern. Precedence and the RFI and submittal authority rules are in `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/pe_review_rules.md`.
 - Surface conflicts; never resolve them. If the drawings and the spec disagree, that is a design-team finding, not a reason to accept the submittal.
 - No fabricated references. Every sheet, detail, article and code citation comes from a document you read or a finding `code-researcher` recorded.
 - "By others" is not an answer. Name who, or record a scope gap.

@@ -25,15 +25,15 @@ Does NOT: autonomously discover issues and write RFIs, send RFIs
 without user review, or determine whether an issue is actually an
 error vs. intentional design.
 
-## Permitted Scripts
+## Allowed Scripts
 
-| Script | Location | Purpose |
-|--------|----------|---------|
-| `rfi_export.py` | `${CLAUDE_SKILL_DIR}/scripts/rfi_export.py` | Populate firm's .docx template or generate generic RFI |
-| `issue_manager.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` | CRUD for issue registry (.construction/skills/issues/) |
-| `generate_rfi_pdf.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/rfi/generate_rfi_pdf.py` | Generate PDF RFI (alternative format) |
-| `rasterize_page.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` | Rasterize drawing pages for vision reading |
-| `crop_region.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` | Crop regions for targeted reading |
+**Allowed scripts — exhaustive list.** Only execute these scripts during this skill:
+- `${CLAUDE_SKILL_DIR}/scripts/rfi_export.py` — export the RFI to .docx, from the firm's template or in the generic format
+- `${CLAUDE_PLUGIN_ROOT}/scripts/docx_text.py` — read a .docx template's paragraphs and tables to map its fields (Step 0)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — manage the ambient issue registry in `.construction/skills/issues/` (read, write, escalate)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` — rasterize a drawing page for vision reading
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` — crop a region of a rasterized sheet for targeted reading
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
 
 Run every script through `${CLAUDE_PLUGIN_ROOT}/bin/construction-python`, which
 selects the toolkit's Python on Windows, macOS and Linux. Never call bare `python`.
@@ -54,12 +54,11 @@ Construction teams have a branded template they use for all official
 RFIs — the output MUST match their format exactly.
 
 **If .docx template provided:**
-1. Read with python-docx to identify field locations (table cells,
-   placeholders like `[PROJECT NAME]`, content controls)
+1. Read it with `docx_text.py` to find the field locations (table cells,
+   placeholders like `[PROJECT NAME]`); never with python-docx code of your own
 2. Build a field mapping JSON linking each RFI data field to its
    location in the template
-3. Store mapping at `.construction/skills/rfi-drafter/rfi_template_map.json`
-4. Store a SHA-256 hash of the template for change detection
+3. Store mapping at `.construction/skills/rfi-drafter/rfi_template_map.json`, with the template's path
 
 **If PDF template provided:**
 1. Rasterize each page at 200 DPI
@@ -72,8 +71,8 @@ Fall back to the generic format built into `rfi_export.py`. Inform
 the user that providing their template is recommended for production
 RFIs.
 
-On subsequent RFIs, reuse the stored mapping. If the template file
-hash differs from the stored hash, re-map.
+On subsequent RFIs, reuse the stored mapping. If the template file is
+newer than the mapping (`ls -l` both), re-map.
 
 ### Step 1: Understand the Issue
 
@@ -261,16 +260,3 @@ Created on first RFI, reused for all subsequent RFIs in the project.
 
 **Issue records** are JSON files in `.construction/skills/issues/`.
 Managed via `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py`.
-
----
-
-## Allowed Scripts
-
-**Allowed scripts — exhaustive list.** Only execute these scripts during this skill:
-- `scripts/rfi_export.py` — export RFI to .docx using a firm template or generic format
-- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — manage the ambient issue registry (read/write/escalate)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/rfi/generate_rfi_pdf.py` — generate RFI PDF output
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` — rasterize a drawing PDF page for issue context
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` — crop a region from a rasterized sheet for issue context
-- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`reference/agentcm-mode.md`)
-

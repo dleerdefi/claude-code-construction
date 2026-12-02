@@ -34,6 +34,21 @@ Read `.construction/project.yaml` at the project root: present and readable mean
 
 ---
 
+## Rules
+
+- **Gate, USER CHECKPOINT (after Phase 3):** do not proceed until the user responds with explicit confirmation of the data model; no contract prose before it.
+- **Gate, Phase 4:** show each article group and wait for its confirmation before the next; the .docx is written only after Group 3 is confirmed.
+- **Never overwrite an existing subcontract:** the formatter's `safe_output_path()` appends `_v2`, `_v3`, etc. automatically.
+
+### Allowed scripts
+
+- `${CLAUDE_PLUGIN_ROOT}/bin/construction-python`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — bid and spec section text
+- `${CLAUDE_PLUGIN_ROOT}/scripts/docx_text.py` — the .docx template
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py`
+- `${CLAUDE_SKILL_DIR}/scripts/generate_subcontract_docx.py`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py`
+
 ## Architecture: Five Phases in Order
 
 Execute in five sequential phases. Each phase has a defined output that must be completed before the next begins. **Do not skip phases or combine them.** The most common failure mode is attempting Phase 4 (writing) before Phase 3 (validation) is complete.
@@ -76,7 +91,7 @@ Run a separate extraction pass for each slot. Write extracted data to `.construc
 
 A text dump is working data: take `pdf_text.py`'s output directly, or, to search it more than once, save it with `--output` under `.construction/skills/subcontract-writer/text/`, never in `/tmp` or any other folder outside the project.
 
-### Slot B Extraction (Bid Document) — Run First
+### Slot B Extraction (Bid Document) — Run first of the extraction passes
 
 Dump the bid's text first; read TEXT pages from the dump and rasterize VISION pages for vision reading:
 ```bash
@@ -242,8 +257,6 @@ I generate the subcontract.
 Is any of this wrong or missing? Correct me now and I'll update the data
 before writing. Once you confirm, I'll generate the subcontract.
 ```
-
-**Do not proceed until the user responds with explicit confirmation.**
 
 Accepted confirmation signals:
 - "Looks good, go ahead"
@@ -518,21 +531,6 @@ When the user requests a change to the generated document after Phase 5:
 | Indemnity too broad | Using template language verbatim | Always include "sole negligence" in carve-out; verify post-generation |
 
 ---
-
-## File Safety
-
-Never overwrite an existing subcontract. The formatter uses `safe_output_path()` which appends `_v2`, `_v3`, etc. automatically.
-
----
-
-## Allowed Scripts
-
-- `${CLAUDE_PLUGIN_ROOT}/bin/construction-python`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — bid and spec section text
-- `${CLAUDE_PLUGIN_ROOT}/scripts/docx_text.py` — the .docx template
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py`
-- `${CLAUDE_SKILL_DIR}/scripts/generate_subcontract_docx.py`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py`
 
 ## Gotchas (measured in eval runs)
 

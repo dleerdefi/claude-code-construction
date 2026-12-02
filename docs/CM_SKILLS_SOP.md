@@ -143,6 +143,7 @@ The project has been processed through AgentCM, which writes `.construction/proj
 - **Working data** — extraction state, intermediate JSON, spec section text, the issue registry — goes in `.construction/skills/` (shared: `spec_text/`, `issues/`, `project_context.yaml`; per skill: `.construction/skills/<skill>/`).
 - **Findings** go in `.construction/skills/<skill>/findings/` (via `write_finding.py --skill <skill>`), in both modes.
 - **AgentCM's data** changes only through its write endpoints (the API), and only in AgentCM mode. Every file in `.construction/` outside `.construction/skills/` is AgentCM's: read it, never write it.
+- **A rule that must always hold becomes a hook or a script**, not only prose in a skill. The first case is the plugin's PreToolUse hook (`hooks/hooks.json`, `scripts/hooks/project_rules.py`): in a construction project it blocks inline Python, writes under `.construction/` outside `.construction/skills/`, and database clients, and nothing else.
 
 ### 2.2 — Layer 1: The Global Project Document Store
 
@@ -175,7 +176,7 @@ Reference files can live in two places (both are valid per the official Agent Sk
 | `spec_index.yaml` | `Specification Sections/` | Spec section numbers, titles, page counts, file paths | `/spec-splitter` |
 | `manifest.json` | `.construction/skills/spec_text/` | Spec text extraction quality (GOOD/DEGRADED/POOR) per section: flat-file mode, and in AgentCM mode only for a manual INDEX.md lists as not read | `/spec-splitter` |
 | `specs/<section>.txt` | `.construction/specs/` | One file per spec section, each line with its page; listed in `.construction/INDEX.md` | AgentCM |
-| `submittal_log_schema.json` | `submittal-log-generator/references/` | JSON schema for submittal log output data contract | Manual |
+| `submittal_log_schema.json` | `submittal-log-generator/references/` | An example of the exporter's `--data` input (Step 3's schema); the exporter does not read this file | Manual |
 | `pe-review/references/*.md` | `pe-review/` skill dir | PE behavioral rules, red flags, coordination matrix, scope gaps | Manual |
 | AgentCM files | `.construction/` | Described in construction-guide's "Data Mode Detection" section; skills read them, never write them | AgentCM |
 
@@ -356,8 +357,7 @@ claude-code-construction/               # Plugin root = ${CLAUDE_PLUGIN_ROOT} (e
 │   └── shared.py                       # Helpers shared by the scripts
 ├── bin/                                # On the Bash PATH while the plugin is enabled
 │   ├── construction-python             # Python venv wrapper (creates the venv on first use)
-│   ├── construction-config             # Plugin configuration helper
-│   └── construction-analytics          # Usage analytics helper
+│   └── construction-config             # Plugin configuration helper
 ├── evals/                              # Eval harness (harness/) and cases (plugin/); see Section 7
 ├── docs/                               # Quickstart, troubleshooting, validation, this SOP
 ├── dev/                                # Contributor scripts (link a live checkout)

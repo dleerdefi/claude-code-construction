@@ -55,9 +55,29 @@ Read `.construction/project.yaml` at the project root: present and readable mean
 - Discover sheet images from CLAUDE.md or user-provided paths; rasterize sheet
   PDFs with `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py" "<pdf>" <page> --dpi 200 --output ".construction/skills/tag-audit-and-takeoff/pages/<sheet>.png"`
   (working data: never `/tmp` or any other folder outside the project)
-- Vision-only pipeline (Steps 2-3 skipped)
+- Vision-only pipeline: Step 2 identifies the tags; Steps 3-5 are skipped
 - Write marked-up PNGs and the Excel workbook to the project directory; the QTO
   JSON goes to `.construction/skills/tag-audit-and-takeoff/qto/` (Step 8)
+
+## Rules
+
+- **Gate, Step 1.5 (AgentCM mode):** report coverage and wait for explicit confirmation before Step 2.
+- **Gate, Step 5:** after the first sheet's grouping, do not continue to the other sheets until the user confirms its quality.
+- **Do NOT POST to the ingest endpoint until the user explicitly confirms** (Step 8). Ingesting without confirmation is a blocking violation of this skill.
+- **Do NOT report OCR text matches as "detected tags":** a text search finds text, not tags; vision identifies them (Step 2).
+
+### Allowed scripts
+
+**Allowed scripts — exhaustive list.** Only execute these scripts during this skill:
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` — rasterize a sheet PDF page to PNG (flat file mode)
+- AgentCM's `.construction/crop.sh` / `crop.ps1` (a box of a sheet as a PNG), in AgentCM mode
+- `scripts/markup_tags.py` — sheet markup with tag highlights (`--box`: items at sheet positions, on a crop of that box)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py` — native PDF annotations
+- `scripts/schedule_gaps.py` — AgentCM mode: the plan-against-schedule report (Step 1.5)
+- `scripts/qto_to_xlsx.py` — QTO Excel export (6-sheet workbook; computes and prints confirmed, to confirm and possible total, and lists rejected tags apart; refuses a tag listed twice)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log schedule/drawing count mismatches to the Issue Registry (command and severity mapping in construction-guide)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — record the QTO as a finding (Step 8)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data other than a missed tag (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`), and, with `--once`, a tag seen on the drawing that AgentCM has no text for (Step 8)
 
 ## Step 1: User Scopes the Task
 
@@ -180,7 +200,6 @@ Wait for explicit user confirmation before continuing.
   vision-identified tags, not to replace the visual identification step
 - If you cannot get an image of a sheet, FLAG it as
   "skipped — image unavailable" and move to the next sheet
-- Do NOT report OCR text matches as "detected tags"
 
 Examine each sheet image. Identify all visible tags of the requested
 type. Return tag texts and view type classification — no coordinates.
@@ -276,7 +295,8 @@ Run the markup script once per color group per sheet, layering onto the same
 output image (use the previous output as `--base` for the next pass).
 
 ```bash
-# Build items JSON with one entry per detected tag
+# Build items JSON with one entry per detected tag, saved under
+# .construction/skills/tag-audit-and-takeoff/markup/ (never qto/)
 # Then call the shared markup script:
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" \
   "${CLAUDE_SKILL_DIR}/scripts/markup_tags.py" \
@@ -286,6 +306,10 @@ output image (use the previous output as `--base` for the next pass).
   --color "blue" \
   --label-style "numbered"
 ```
+
+Save each items JSON (working data) to
+`.construction/skills/tag-audit-and-takeoff/markup/`, for example
+`markup/{sheet}_{color}_items.json`. `qto/` holds only the QTO JSON (Step 8).
 
 Items JSON format (pixel coordinates):
 ```json
@@ -305,7 +329,8 @@ image's own size, and refuses an item outside the box (exit 2): that tag is on
 another crop. The crops live in AgentCM's
 `.construction/crops/`; write the marked-up PNGs to the project directory.
 
-**If PDF is available**, also create native PDF annotations:
+**If PDF is available**, also create native PDF annotations. Its items JSON
+also goes in `.construction/skills/tag-audit-and-takeoff/markup/`:
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" \
   "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py" \
@@ -333,8 +358,6 @@ Before making ANY ingest API calls, present this summary to the user:
 
 "Ready to ingest {N} new detections as '{type_name}'? (Y/N)"
 
-Do NOT POST to the ingest endpoint until the user explicitly confirms.
-Ingesting without confirmation is a blocking violation of this skill.
 The server enforces a maximum of 100 detections per request — batch
 your ingest calls per sheet.
 
@@ -442,7 +465,8 @@ Report the export's lines, never your own tally, the caveat in its words, and ea
 
 **Both modes:** Save the QTO JSON (working data) to
 `.construction/skills/tag-audit-and-takeoff/qto/{tag_type}_{timestamp}.json` and the
-marked-up PNGs (deliverables) to the project directory.
+marked-up PNGs (deliverables) to the project directory. `qto/` holds only the QTO
+JSON: the markup and annotation items JSON go in `markup/` (Step 6).
 
 **Excel export** (both modes): Pass that QTO JSON as `{qto_json_path}`
 and invoke the export script to produce a styled multi-sheet workbook:
@@ -483,18 +507,3 @@ Deduplication: direct instances always take precedence over derived.
 Compare detected counts against schedules (door, fixture, equipment)
 when available. Report: "[tag type]: X detected, Y expected, Z%
 coverage. Gaps on sheets: [list]." No schedule → report raw counts.
-
----
-
-## Allowed Scripts
-
-**Allowed scripts — exhaustive list.** Only execute these scripts during this skill:
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` — rasterize a sheet PDF page to PNG (flat file mode)
-- AgentCM's `.construction/crop.sh` / `crop.ps1` (a box of a sheet as a PNG), in AgentCM mode
-- `scripts/markup_tags.py` — sheet markup with tag highlights (`--box`: items at sheet positions, on a crop of that box)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py` — native PDF annotations
-- `scripts/schedule_gaps.py` — AgentCM mode: the plan-against-schedule report (Step 1.5)
-- `scripts/qto_to_xlsx.py` — QTO Excel export (6-sheet workbook; computes and prints confirmed, to confirm and possible total, and lists rejected tags apart; refuses a tag listed twice)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log schedule/drawing count mismatches to the Issue Registry (command and severity mapping in construction-guide)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — record the QTO as a finding (Step 8)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data other than a missed tag (`reference/agentcm-mode.md`), and, with `--once`, a tag seen on the drawing that AgentCM has no text for (Step 8)

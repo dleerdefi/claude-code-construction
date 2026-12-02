@@ -17,9 +17,9 @@ Run this **after** `/init` has created the base CLAUDE.md.
 
 ## Pipeline Position
 ```
-/init (built-in) → THIS SKILL → /spec-splitter, /sheet-splitter → /submittal-log-generator
+/init (built-in) → THIS SKILL → /construction:spec-splitter, /construction:sheet-splitter → /construction:submittal-log-generator
 ```
-Runs once per project. Identifies which Builder skills should run next.
+Runs once per project. Identifies which skills should run next.
 
 ## Workflow
 
@@ -52,7 +52,7 @@ Continue to Step 2.
 
 ### Step 2: Inventory and Classify Files
 
-Scan the project directory. No vision calls — use filename and folder pattern matching only.
+Scan the project directory, skipping `.claude/` and `.construction/` wherever they are: a per-project clone of the plugin keeps its own sample PDFs under `.claude/`, and `.construction/` holds working data, not the project's documents (the index checks below still look in `.construction/skills/`). No vision calls — use filename and folder pattern matching only.
 
 **Classification rules:**
 
@@ -90,11 +90,11 @@ Report what was found:
 
 | Condition | Recommendation |
 |---|---|
-| Bound spec manual found, not yet split | "Run `/spec-splitter` to split the project manual into individual sections and extract searchable text." |
-| Bound drawing set found | "Run `/sheet-splitter` to split the drawing set into individual sheet PDFs and identify sheet numbers." |
-| Specs already split but no text extracted | "Run `/spec-splitter` — specs are split but text extraction hasn't been done yet." |
-| Submittal log needed | "Run `/submittal-log-generator` after spec text is available." |
-| Specs split and text extracted | "Would you like to generate a submittal log from the specification sections? Run `/submittal-log-generator`." |
+| Bound spec manual found, not yet split | "Run `/construction:spec-splitter` to split the project manual into individual sections and extract searchable text." |
+| Bound drawing set found | "Run `/construction:sheet-splitter` to split the drawing set into individual sheet PDFs and identify sheet numbers." |
+| Specs already split but no text extracted | "Run `/construction:spec-splitter` — specs are split but text extraction hasn't been done yet." |
+| Submittal log needed | "Run `/construction:submittal-log-generator` after spec text is available." |
+| Specs split and text extracted | "Would you like to generate a submittal log from the specification sections? Run `/construction:submittal-log-generator`." |
 
 ### Step 4: Amend Project CLAUDE.md
 
@@ -127,7 +127,7 @@ Only append — never overwrite existing CLAUDE.md content.
 
 ### What This Skill Does NOT Do
 
-- **Does not split PDFs** — recommends `/spec-splitter` and `/sheet-splitter` instead
+- **Does not split PDFs** — recommends `/construction:spec-splitter` and `/construction:sheet-splitter` instead
 - **Does not use vision** — all classification is filename/folder pattern matching
 - **Does not create AgentCM's `.construction/project.yaml` or its data tree** — that's AgentCM's job (the plugin's own `.construction/skills/` is created by the skills that write there)
 - **Does not write a second map in an AgentCM project** — AgentCM's block in CLAUDE.md is the one source of navigation there

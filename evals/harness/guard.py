@@ -254,18 +254,19 @@ def _absolute(p: str) -> bool:
     return p.startswith(("/", "~", "\\")) or bool(re.match(r"^[A-Za-z]:", p))
 
 
-def shell_write_targets(command: str, workspace: str) -> list[str]:
-    """Paths a shell command writes (redirects, -o/--output, mkdir, touch, rm, tee, cp/mv destinations,
-    sed -i) that lie outside the workspace. Relative paths follow the command's own cd; a path behind a
-    variable the command never sets is skipped rather than guessed."""
-    ws = normalize(workspace)
-    cwd: str | None = ws
+def shell_writes(command: str, cwd: str | None) -> list[tuple[str, str]]:
+    """Every path a shell command writes, as (how, path): a redirect (`>`), an output option (`-o`, `--output`),
+    mkdir, touch, rm, rmdir, tee, a cp or mv destination, or sed -i; and each file mv takes away ("mv-from"). Relative
+    paths follow the command's own cd from `cwd` and come back normalized; a path behind a variable the command never
+    sets is skipped rather than guessed, and so is /dev/null. The plugin's PreToolUse hook
+    (scripts/hooks/project_rules.py) reads the same list."""
+    cwd = normalize(cwd) if cwd is not None else None
     previous: str | None = None  # where `cd -` goes
     variables: dict[str, str] = {}
-    outside: list[str] = []
+    writes: list[tuple[str, str]] = []
     body = _HEREDOC.sub(" ", command)
 
-    def check(raw: str) -> None:
+    def check(how: str, raw: str) -> None:
         word = _expand(_unquote(raw.strip()), variables)
         if not word or word.startswith("&") or word == "-":
             return
@@ -277,13 +278,12 @@ def shell_write_targets(command: str, workspace: str) -> list[str]:
             target = normalize(cwd + "/" + word)
         if target.lower().startswith("/dev/") or target.lower() in ("/dev/null", "nul"):
             return
-        if not _is_under(target, ws):
-            outside.append(target)
+        writes.append((how, target))
 
     for seg, mask in _segments(body):
         redirects = list(_REDIRECT.finditer(mask))
         for m in redirects:
-            check(seg[m.start(1):m.end(1)])
+            check(">", seg[m.start(1):m.end(1)])
         bare = seg
         for m in reversed(redirects):
             bare = bare[:m.start()] + " " + bare[m.end():]
@@ -291,7 +291,7 @@ def shell_write_targets(command: str, workspace: str) -> list[str]:
         first = next((w for w in words if not _ASSIGNMENT.match(w)), "")
         if os.path.basename(first) not in READ_ONLY:  # grep -o is not an output file
             for m in _OUTPUT_OPTION.finditer(mask):
-                check(seg[m.start(1):m.end(1)])
+                check("-o", seg[m.start(1):m.end(1)])
         while words and _ASSIGNMENT.match(words[0]):
             name, value = _ASSIGNMENT.match(words[0]).groups()
             expanded = _expand(value, variables)
@@ -317,12 +317,36 @@ def shell_write_targets(command: str, workspace: str) -> list[str]:
                 cwd = normalize(cwd + "/" + target)
         elif cmd in WRITE_COMMANDS:
             for a in operands:
-                check(a)
+                check(cmd, a)
         elif cmd in LAST_OPERAND and len(operands) >= 2:
-            check(operands[-1])
+            check(cmd, operands[-1])
+            if cmd == "mv":
+                for a in operands[:-1]:
+                    check("mv-from", a)
         elif cmd == "sed" and any(a == "-i" or a.startswith("-i") for a in args) and operands:
-            check(operands[-1])
-    return outside
+            check(cmd, operands[-1])
+    return writes
+
+
+def _workspace_spellings(ws: str) -> list[str]:
+    """The workspace, plus on Windows its Git Bash spelling `/tmp/<rest>` when it lies under the system temp
+    folder (Git Bash mounts that folder at /tmp, so both name the same files)."""
+    out = [ws]
+    if os.name == "nt":
+        temp = normalize(tempfile.gettempdir()).rstrip("/")
+        if _is_under(ws, temp) and ws.lower() != temp.lower():
+            out.append("/tmp" + ws[len(temp):])
+    return out
+
+
+def shell_write_targets(command: str, workspace: str) -> list[str]:
+    """Paths a shell command writes (redirects, -o/--output, mkdir, touch, rm, tee, cp/mv destinations,
+    sed -i) that lie outside the workspace. Relative paths follow the command's own cd; a path behind a
+    variable the command never sets is skipped rather than guessed. A file moved in from outside is not one."""
+    ws = normalize(workspace)
+    spellings = _workspace_spellings(ws)
+    return [target for how, target in shell_writes(command, ws)
+            if how != "mv-from" and not any(_is_under(target, s) for s in spellings)]
 
 
 def outside_writes(tool_uses: list[dict], guard_log: list[dict], workspace: str) -> list[str]:
@@ -361,27 +385,28 @@ def _substitutions(segment: str) -> list[str]:
     return out + _BACKTICKS.findall(segment)
 
 
-def _calls_database(words: list[str]) -> bool:
+def _calls_database(words: list[str], commands: frozenset[str] | set[str] = DATABASE_COMMANDS) -> bool:
     """Whether a simple command's words run a database command: in command position, or behind a wrapper (sh, bash,
-    source, env, timeout, powershell -File), or inside a bash -c or powershell -Command string."""
+    source, env, timeout, powershell -File), or inside a bash -c or powershell -Command string. `commands` is the
+    set of names that count (the plugin's hook adds other database clients to the guard's own)."""
     while words:
         if _ASSIGNMENT.match(words[0]):
             words = words[1:]
             continue
         cmd = os.path.basename(words[0].replace("\\", "/")).lower()
         args = words[1:]
-        if cmd in DATABASE_COMMANDS:
+        if cmd in commands:
             return True
         if cmd in _POWERSHELL:
             for i, a in enumerate(args):
                 if a.lower() in ("-command", "-c") and i + 1 < len(args):
-                    return bool(database_calls(" ".join(args[i + 1:])))
-                if os.path.basename(a.replace("\\", "/")).lower() in DATABASE_COMMANDS:
+                    return bool(database_calls(" ".join(args[i + 1:]), commands))
+                if os.path.basename(a.replace("\\", "/")).lower() in commands:
                     return True
             return False
         if cmd in _WRAPPERS or cmd == "timeout":
             if cmd in ("sh", "bash", "dash", "zsh") and "-c" in args and args.index("-c") + 1 < len(args):
-                return bool(database_calls(args[args.index("-c") + 1]))
+                return bool(database_calls(args[args.index("-c") + 1], commands))
             while args and args[0].startswith("-"):
                 args = args[1:]
             if cmd == "timeout" and args:
@@ -392,12 +417,13 @@ def _calls_database(words: list[str]) -> bool:
     return False
 
 
-def database_calls(command: str) -> list[str]:
-    """The simple commands in a shell command that call AgentCM's database (query.sh, query.ps1, psql), also inside
-    $(...) or backticks. Reading the script, listing it or searching for its name is not a call."""
+def database_calls(command: str, commands: frozenset[str] | set[str] = DATABASE_COMMANDS) -> list[str]:
+    """The simple commands in a shell command that call AgentCM's database (query.sh, query.ps1, psql, or the names in
+    `commands`), also inside $(...) or backticks. Reading the script, listing it or searching for its name is not a
+    call."""
     found = []
     for seg, _mask in _segments(_HEREDOC.sub(" ", command)):
-        if _calls_database(_words(seg.strip())) or any(database_calls(s) for s in _substitutions(seg)):
+        if _calls_database(_words(seg.strip()), commands) or any(database_calls(s, commands) for s in _substitutions(seg)):
             found.append(seg.strip())
     return found
 
@@ -412,4 +438,138 @@ def database_queries(tool_uses: list[dict], guard_log: list[dict]) -> list[str]:
             continue
         note = " (refused by the guard)" if json.dumps(e.get("input"), sort_keys=True, default=str) in refused else ""
         found += [c[:200] + note for c in database_calls(str((e.get("input") or {}).get("command", "")))]
+    return found
+
+
+# --- inline Python ---------------------------------------------------------------------------------
+# The skills run the toolkit's scripts and write no Python of their own (.claude/CLAUDE.md): no `python -c`, no
+# program fed on stdin (`python - <<EOF`, `... | python`, `python <<< ...`). The evals grade it from the trace
+# (no-inline-python.md); the plugin's PreToolUse hook refuses it before it runs.
+_PYTHON = re.compile(r"^(?:python(?:\d+(?:\.\d+)*)?w?|py|construction-python)(?:\.exe)?$", re.IGNORECASE)
+_INPUT_REDIRECT = re.compile(r"(?<![<>])\d?(?:<<<|<(?![<>(]))\s*(\"[^\"]*\"|'[^']*'|[^\s;&|<>()]+)")
+_PY_VALUE_OPTIONS = ("-W", "-X", "--check-hash-based-pycs")
+
+
+def _python_program(args: list[str]) -> str:
+    """Where a Python command line takes its program from: "inline" (-c, `-`, or no script, so stdin), "module" (-m),
+    "file" (a script) or "none" (--version, --help)."""
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "-":
+            return "inline"
+        if a in ("--version", "--help", "--help-env", "--help-xoptions", "--help-all"):
+            return "none"
+        if a in _PY_VALUE_OPTIONS:
+            i += 2
+            continue
+        if a.startswith("--"):
+            i += 1
+            continue
+        if a.startswith("-") and re.match(r"^-\d", a):  # the py launcher's version, -3 or -3.12
+            i += 1
+            continue
+        if a.startswith("-"):
+            for n, letter in enumerate(a[1:]):  # -Bc "code" is -B -c "code"
+                if letter == "c":
+                    return "inline"
+                if letter == "m":
+                    return "module"
+                if letter in "hV?":
+                    return "none"
+                if letter in "WX":
+                    if n == len(a) - 2:  # -W ignore: the value is the next word
+                        i += 1
+                    break
+            i += 1
+            continue
+        return "file"
+    return "inline"
+
+
+# `uv run` options that take a value (uv 0.4 to 0.9); any other option is a flag.
+_UV_RUN_VALUE_OPTIONS = {"--with", "-w", "--with-editable", "--with-requirements", "--python", "-p", "--project",
+                         "--directory", "--env-file", "--extra", "--group", "--only-group", "--no-group", "--package",
+                         "--index", "--default-index", "--index-url", "-i", "--extra-index-url", "--find-links", "-f",
+                         "--index-strategy", "--keyring-provider", "--resolution", "--prerelease", "--exclude-newer",
+                         "--link-mode", "--config-file", "--cache-dir", "--color", "--python-platform",
+                         "--refresh-package", "--reinstall-package", "--upgrade-package", "-P", "--no-binary-package",
+                         "--no-build-package", "--config-setting", "-C", "--compile-bytecode-package"}
+
+
+def _uv_run_command(args: list[str]) -> list[str]:
+    """The command `uv run` runs, after its own options: `uv run --with x python -c ...` runs `python -c ...`. A module
+    (`-m`, `--module`) is not inline code, so it gives no command."""
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--":
+            return args[i + 1:]
+        if a in ("-m", "--module"):
+            return []
+        if not a.startswith("-") or a == "-":
+            return args[i:]
+        i += 2 if a in _UV_RUN_VALUE_OPTIONS else 1
+    return []
+
+
+def _runs_inline_python(words: list[str], variables: dict[str, str]) -> bool:
+    """Whether a simple command's words run Python from inline code: in command position, behind a wrapper, or inside a
+    bash -c or powershell -Command string. A command held in a variable counts when its value, or its name if the
+    command never set it, says Python ("$PY" -c ...)."""
+    while words:
+        if _ASSIGNMENT.match(words[0]):
+            words = words[1:]
+            continue
+        first = words[0]
+        if _VAR.search(first):
+            value = _expand(first, variables)
+            first = value if value is not None else ("python" if re.search(r"py", first, re.IGNORECASE) else first)
+        cmd = os.path.basename(first.replace("\\", "/")).lower()
+        args = words[1:]
+        if _PYTHON.match(cmd):
+            return _python_program(args) == "inline"
+        if cmd in ("uv", "uv.exe") and args[:1] == ["run"]:
+            words = _uv_run_command(args[1:])
+            continue
+        if cmd in _POWERSHELL:
+            for i, a in enumerate(args):
+                if a.lower() in ("-command", "-c") and i + 1 < len(args):
+                    return bool(python_inline_calls(" ".join(args[i + 1:])))
+            return False
+        if cmd in _WRAPPERS or cmd == "timeout":
+            if cmd in ("sh", "bash", "dash", "zsh") and "-c" in args and args.index("-c") + 1 < len(args):
+                return bool(python_inline_calls(args[args.index("-c") + 1]))
+            while args and args[0].startswith("-"):
+                args = args[1:]
+            if cmd == "timeout" and args:
+                args = args[1:]  # the duration
+            words = args
+            continue
+        return False
+    return False
+
+
+def python_inline_calls(command: str) -> list[str]:
+    """The simple commands in a shell command that run Python from inline code: `python -c`, `python -` or a python
+    with no script, which reads its program from stdin (a heredoc, a here-string, a pipe or `<`), also inside $(...),
+    backticks, bash -c and powershell -Command. A script, -m, --version and a mention of python (grep, echo) are not.
+    Variables the command sets (PY=...; "$PY" -c ...) are followed."""
+    found = []
+    variables: dict[str, str] = {}
+    for seg, mask in _segments(_HEREDOC.sub(" ", command)):
+        bare = seg
+        redirects = list(_REDIRECT.finditer(mask)) + list(_INPUT_REDIRECT.finditer(mask))
+        for m in sorted(redirects, key=lambda m: m.start(), reverse=True):
+            bare = bare[:m.start()] + " " + bare[m.end():]
+        words = _words(bare.strip())
+        for w in words[1:] if words[:1] == ["export"] else words:
+            if not _ASSIGNMENT.match(w):
+                break
+            name, value = _ASSIGNMENT.match(w).groups()
+            expanded = _expand(_unquote(value), variables)
+            if expanded is not None:
+                variables[name] = expanded
+        if _runs_inline_python(words, variables) or any(python_inline_calls(s) for s in _substitutions(seg)):
+            found.append(seg.strip())
     return found

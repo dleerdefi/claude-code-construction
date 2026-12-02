@@ -14,26 +14,35 @@ set -euo pipefail
 #                            (run from your project directory)
 #   ./setup --dev            Link ~/.claude/skills/construction to this checkout
 #                            for live editing (macOS/Linux)
+#   --other-tools            With any of the above: copy the skills to Codex
+#                            (~/.codex) and Kiro (~/.kiro) where found, without
+#                            asking. Without it, setup asks in a terminal and
+#                            copies nothing when run without one.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS_SOURCE="$SCRIPT_DIR/skills"
 
 # --- Parse flags ---
 INSTALL_MODE="none"
+OTHER_TOOLS="ask"
 
 for arg in "$@"; do
   case $arg in
     --global)  INSTALL_MODE="global" ;;
     --project) INSTALL_MODE="project" ;;
     --dev)     INSTALL_MODE="dev" ;;
+    --other-tools) OTHER_TOOLS="yes" ;;
     --help|-h)
-      echo "Usage: ./setup [--global|--project|--dev]"
+      echo "Usage: ./setup [--global|--project|--dev] [--other-tools]"
       echo ""
       echo "  (no flag)        Python environment only; a checkout in a Claude Code"
       echo "                   skills directory loads as the construction plugin as-is"
       echo "  --global         Copy this checkout to ~/.claude/skills/construction"
       echo "  --project        Copy this checkout to ./.claude/skills/construction"
       echo "  --dev            Link ~/.claude/skills/construction here (macOS/Linux)"
+      echo "  --other-tools    Copy the skills to ~/.codex and ~/.kiro, where found,"
+      echo "                   without asking (otherwise setup asks; without a"
+      echo "                   terminal it copies nothing)"
       echo ""
       exit 0
       ;;
@@ -101,7 +110,6 @@ echo ""
 # --- Step 1: Initialize construction-skills home ---
 echo "[1/5] Initializing ~/.construction-skills/..."
 mkdir -p "$HOME/.construction-skills/sessions"
-mkdir -p "$HOME/.construction-skills/analytics"
 chmod +x "$SCRIPT_DIR/bin/"* "$SCRIPT_DIR/dev/"* 2>/dev/null || true
 
 # --- Step 2: Python environment ---
@@ -172,21 +180,30 @@ case "$PLUGIN_DIR" in
   */.claude/skills/*) cleanup_old_install "$(dirname "$PLUGIN_DIR")" ;;
 esac
 
-if [ -d "$HOME/.codex" ]; then
-  echo "      Codex: detected"
-  CODEX_TARGET="$HOME/.codex/skills/construction"
-  mkdir -p "$CODEX_TARGET"
-  cp -r "$SKILLS_SOURCE"/* "$CODEX_TARGET"/
-  echo "      Codex skills registered at $CODEX_TARGET"
-fi
-
-if [ -d "$HOME/.kiro" ]; then
-  echo "      Kiro: detected"
-  KIRO_TARGET="$HOME/.kiro/skills/construction"
-  mkdir -p "$KIRO_TARGET"
-  cp -r "$SKILLS_SOURCE"/* "$KIRO_TARGET"/
-  echo "      Kiro skills registered at $KIRO_TARGET"
-fi
+# Copying into another tool's folder needs a yes: --other-tools, or an answer
+# at the terminal. Without a terminal the answer is no.
+copy_to_other_tool() {
+  local name="$1" home="$2" target="$2/skills/construction" answer=""
+  [ -d "$home" ] || return 0
+  echo "      $name: detected"
+  if [ "$OTHER_TOOLS" != "yes" ]; then
+    if [ -t 0 ]; then
+      read -r -p "      Copy the skills to $target? [y/N] " answer || answer=""
+    fi
+    case "$answer" in
+      [yY]|[yY][eE][sS]) ;;
+      *)
+        echo "      $name: skipped (re-run with --other-tools to copy)"
+        return 0
+        ;;
+    esac
+  fi
+  mkdir -p "$target"
+  cp -r "$SKILLS_SOURCE"/* "$target"/
+  echo "      $name skills registered at $target"
+}
+copy_to_other_tool Codex "$HOME/.codex"
+copy_to_other_tool Kiro "$HOME/.kiro"
 
 # --- Step 5: Verify config ---
 echo "[5/5] Verifying configuration..."

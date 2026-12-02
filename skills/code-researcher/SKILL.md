@@ -39,6 +39,21 @@ spent only on things that may actually be missing.
 
 ---
 
+## Rules
+
+- **Gate, 1c:** do not begin Phase 2 until the user responds to the scope checkpoint.
+- **Gates, 3c and 4c:** show the interim findings, then the gaps, and wait for the user before going on; the report is written only after 4c.
+- **Never overwrite an existing gap report:** version output files (`_v2`, `_v3`) if a prior version exists at the target path.
+
+### Allowed scripts
+
+- `${CLAUDE_PLUGIN_ROOT}/bin/construction-python`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — flat-file mode: spec section and sheet text, with a TEXT/VISION verdict per page (Phase 2a). In AgentCM mode, only on a read manual's pages in no section (`--pages`), never on a section's pages or a drawing
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` and `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` — flat-file mode: page images for vision, into `.construction/skills/code-researcher/pages/` (Phase 2a). In AgentCM mode, only a read manual's page in no section; drawings go through `crop.sh`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log a code gap the design team must answer to the Issue Registry (command and severity mapping in construction-guide)
+
 ## Framing Rule (Non-Negotiable)
 
 Every finding is framed as:
@@ -109,6 +124,7 @@ Collect minimum required project parameters. Check in this order:
 
 **Project documents (read directly):**
 - Architectural title block — project name, location, jurisdiction
+- The set's code summary or life-safety sheet (usually in the general or life-safety series, or among the first architectural sheets) — the codes and editions the design team used, occupancy, construction type
 - Spec Section 01 10 00 (Summary of Work) — occupancy, construction type,
   project description
 - Spec Section 01 40 00 (Quality Requirements) — codes the design team has
@@ -147,6 +163,8 @@ Parse the user's question to identify:
 Write to `.construction/skills/code-researcher/scope_definition.yaml` using the schema at:
 → `${CLAUDE_SKILL_DIR}/references/schemas.yaml` § scope_definition
 
+Write it with `confirmed: false`; set `confirmed: true` only when the user confirms the scope at 1c.
+
 Research topics are generated from the combination of:
 - The work type (resinous flooring → surface profile requirements, slip
   resistance, chemical resistance, substrate preparation)
@@ -173,7 +191,7 @@ PROJECT
   Occupancy:     [group]
   Type:          [construction type]
   Sprinklered:   [yes/no/unknown]
-  Code year:     [inferred from drawing date]
+  Code year:     [read first from the set's code summary or life-safety sheet, then confirmed against the jurisdiction's adoption (Phase 3a); the drawing date is only a hint]
 
 SCOPE I'LL RESEARCH
   Spec sections: [list]
@@ -196,7 +214,7 @@ Before I spend time researching, please confirm:
   • Are there specific code concerns you already have that I should prioritize?
 ```
 
-**Do not begin Phase 2 until the user responds.**
+When the user confirms, set `confirmed: true` in `scope_definition.yaml` (with any changes they asked for).
 
 ---
 
@@ -218,7 +236,7 @@ For each spec section in scope:
 
 For drawing sheets:
 - Read title block, notes, schedules, and details relevant to the scope
-- In AgentCM mode, search the sheet's text in `.construction/sheets/` and look at a box with `crop.sh` (`reference/agentcm-mode.md`). Otherwise rasterize the sheet (`{page}` is 1-based; a split sheet PDF has one page) and read it with vision; a schedule with a text layer can be read from `pdf_text.py`'s dump, and a region cropped with `crop_region.py`:
+- In AgentCM mode, search the sheet's text in `.construction/sheets/` and look at a box with `crop.sh` (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`). Otherwise rasterize the sheet (`{page}` is 1-based; a split sheet PDF has one page) and read it with vision; a schedule with a text layer can be read from `pdf_text.py`'s dump, and a region cropped with `crop_region.py`:
   ```bash
   "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py" "{sheet.pdf}" {page} --dpi 200 --output ".construction/skills/code-researcher/pages/{sheet}.png"
   "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py" ".construction/skills/code-researcher/pages/{sheet}.png" --box {x1},{y1},{x2},{y2} --normalized --output ".construction/skills/code-researcher/pages/{sheet}_detail.png"
@@ -255,7 +273,9 @@ Summarize Pass 1 into a flat inventory used for gap diffing in Phase 4. Write to
 
 Before researching requirements, establish which edition of each code is
 adopted by the jurisdiction. This is non-negotiable — code requirements
-vary significantly between editions.
+vary significantly between editions. Start from the edition the set's code
+summary or life-safety sheet names (Phase 1), and confirm it against the
+jurisdiction's adoption; the drawing date is only a hint.
 
 Search for:
 ```
@@ -454,7 +474,8 @@ Check for `.construction/skills/code-researcher/` before starting:
 | Files Present | State | Action |
 |---------------|-------|--------|
 | Nothing | Fresh start | Begin Phase 1 |
-| `scope_definition.yaml` only | Scope confirmed, research not started | Begin Phase 2 |
+| `scope_definition.yaml` only, `confirmed` false or absent | Scope not yet confirmed | Show the 1c checkpoint again |
+| `scope_definition.yaml` only, `confirmed: true` | Scope confirmed, research not started | Begin Phase 2 |
 | `pass1_summary.yaml` | Project extraction done | Begin Phase 3 |
 | `topics/` partial | Research in progress | Resume from next unresearched topic |
 | All topics complete, no `gap_analysis.yaml` | Research done | Begin Phase 4 |
@@ -467,17 +488,3 @@ Check for `.construction/skills/code-researcher/` before starting:
 
 PE discipline guidance for jurisdiction research, scope boundaries, regulatory overlays, and confidence levels:
 → `${CLAUDE_SKILL_DIR}/references/discipline_notes.md`
-
-## File Safety
-Never overwrite an existing gap report. Version output files (`_v2`, `_v3`) if a prior version exists at the target path.
-
----
-
-## Allowed Scripts
-
-- `${CLAUDE_PLUGIN_ROOT}/bin/construction-python`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — flat-file mode: spec section and sheet text, with a TEXT/VISION verdict per page (Phase 2a). In AgentCM mode, only on a read manual's pages in no section (`--pages`), never on a section's pages or a drawing
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` and `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` — flat-file mode: page images for vision, into `.construction/skills/code-researcher/pages/` (Phase 2a). In AgentCM mode, only a read manual's page in no section; drawings go through `crop.sh`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`reference/agentcm-mode.md`)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log a code gap the design team must answer to the Issue Registry (command and severity mapping in construction-guide)

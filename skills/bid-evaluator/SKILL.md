@@ -17,7 +17,7 @@ foundation so the PE/PM can decide quickly and confidently.
 ## Pipeline & Disambiguation
 
 ```
-/bid-tabulator → THIS SKILL → user confirms → /subcontract-writer
+/construction:bid-tabulator → THIS SKILL → user confirms → /construction:subcontract-writer
 ```
 
 **This skill requires tabulated bids as input.** If the user has raw bid PDFs that haven't been tabulated yet, stop and ask them to run `/construction:bid-tabulator` first; it is user-invoked only, so you cannot start it from here. It produces the per-bidder JSON files and comparison Excel that this skill consumes.
@@ -34,7 +34,7 @@ foundation so the PE/PM can decide quickly and confidently.
 
 ## Required Inputs
 
-1. Tabulated bids (from /bid-tabulator or equivalent)
+1. Tabulated bids (from /construction:bid-tabulator or equivalent)
 2. Relevant specification sections
 3. Relevant drawing sheets (Claude reviews via vision)
 4. Scope context (from user dialogue)
@@ -75,7 +75,6 @@ Load `references/drawing-review.md` for guidance on what to look for
 per drawing type. Vision-read key sheets to identify scope items,
 conditions, and quantities not apparent from specs. Track drawing-
 derived items separately — they differentiate thorough bidders.
-Offload reference after completing drawing review.
 
 ### 1c. User Dialogue
 Ask targeted questions to fill gaps documents can't answer. Do not
@@ -101,8 +100,8 @@ qualifications, schedule constraints.
 
 Load `references/buyout-domain.md` for domain knowledge on bid
 language interpretation, common scope splits, red flags, trade-
-specific evaluation notes, and non-price factors. Keep loaded
-through Steps 2a-2d, then offload.
+specific evaluation notes, and non-price factors. Use it
+through Steps 2a-2d.
 
 ### 2a. Normalize Pricing
 ```
@@ -209,12 +208,12 @@ Record the evaluation as a finding in `.construction/skills/bid-evaluator/findin
 
 ## Context Needs Chart
 
-| Step | Resource | Load Trigger | Offload After |
-|---|---|---|---|
-| 1b | `references/drawing-review.md` | Drawing sheets provided | Step 1b complete |
-| 2 | `references/buyout-domain.md` | Entering bid analysis | Step 2d complete |
-| 3 | `scripts/sample_input.json` | Building output JSON | Step 3 complete |
-| 5 | `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` | Step 5 | Step 5 complete |
+| Step | Resource | Load Trigger |
+|---|---|---|
+| 1b | `references/drawing-review.md` | Drawing sheets provided |
+| 2 | `references/buyout-domain.md` | Entering bid analysis |
+| 3 | `scripts/sample_input.json` | Building output JSON |
+| 5 | `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` | Step 5 |
 
 ## Gotchas (measured in eval runs)
 
@@ -233,7 +232,7 @@ Record the evaluation as a finding in `.construction/skills/bid-evaluator/findin
 
 - Contact subs, execute awards, or negotiate pricing
 - Replace PE judgment on responsibility
-- Produce subcontracts (use /subcontract-writer)
+- Produce subcontracts (use /construction:subcontract-writer)
 - Perform quantity takeoffs from drawings
 
 ## File Safety
@@ -248,7 +247,7 @@ Never overwrite an existing bid evaluation. The export script uses `safe_output_
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` — drawing sheets and VISION pages
 - `${CLAUDE_SKILL_DIR}/scripts/export_bid_evaluation.py`
 - `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`reference/agentcm-mode.md`)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
 
 No other code: no `python -c`, no helper script. If the toolkit lacks something
 you need, say so in the handoff.

@@ -2,18 +2,18 @@
 
 Open-source skills that give Claude Code the working knowledge of a Project Engineer. Split drawings, parse specs, extract schedules, tabulate and evaluate bids, review submittals, draft RFIs, generate subcontracts, and more — directly from your terminal or IDE.
 
-The skills ship as a Claude Code plugin named `construction` and work on Windows, macOS and Linux.
+The skills ship as a Claude Code plugin named `construction` and work on Windows and macOS. Linux is expected to work but is untested.
 
 ## Prerequisites
 
 | | Windows | macOS | Linux |
 |---|---|---|---|
-| [Claude Code](https://claude.ai/code) | ✓ | ✓ | ✓ |
+| [Claude Code](https://code.claude.com/docs/en/setup) (needs a paid Claude plan or an Anthropic API account) | ✓ | ✓ | ✓ |
 | Shell for the skills' commands | [Git for Windows](https://git-scm.com/download/win) (Git Bash) | built in | built in |
-| Python 3.10 or newer | `winget install --id Python.Python.3.12 -e`, or the [python.org](https://www.python.org/downloads/) installer (the `py` launcher is fine) | `brew install python@3.12` — Apple's built-in `python3` is 3.9, too old | `sudo apt install python3 python3-venv` (or your distribution's `python3`, 3.10+, with `venv`) |
+| Python 3.10 or newer | `winget install --id Python.Python.3.12 -e`, or the [python.org](https://www.python.org/downloads/) installer (the `py` launcher is fine) | `brew install python` — Apple's built-in `python3` is 3.9, too old | `sudo apt install python3 python3-venv` (or your distribution's `python3`, 3.10+, with `venv`) |
 | `git` | included in Git for Windows (`winget install --id Git.Git -e`) | `brew install git` or `xcode-select --install` | your package manager |
 
-You also need your construction project documents (drawings, specs, bids, etc.).
+You also need your construction project documents (drawings, specs, bids, etc.). No documents yet? [The Quickstart](docs/QUICKSTART.md#no-documents-yet) has a small sample project to try.
 
 ## Setup
 
@@ -46,7 +46,9 @@ git clone https://github.com/dleerdefi/claude-code-construction .claude/skills/c
 .claude/skills/construction/setup
 ```
 
-Claude Code loads the clone as the `construction` plugin in new sessions (or run `/reload-plugins` in an open one). `./setup` creates the Python environment and removes skill links left by older versions. Update later with `git pull` in the clone.
+Claude Code loads the clone as the `construction` plugin in new sessions (or run `/reload-plugins` in an open one). Update later with `git pull` in the clone.
+
+`./setup` writes, outside the clone: the Python environment at `~/.construction-skills/venv`, and beside it a `config` file (the Python path) and an empty `sessions` folder; skill links left by older versions are removed and older skill copies moved to `~/.construction-skills/old-skill-copies/`. With `--global` or `--project` it copies the clone to `~/.claude/skills/construction` or `.claude/skills/construction`. When it finds Codex (`~/.codex`) or Kiro (`~/.kiro`), it asks before copying the skills to `~/.codex/skills/construction` or `~/.kiro/skills/construction`; run without a terminal it copies nothing unless you pass `--other-tools`. [SECURITY.md](SECURITY.md#what-the-plugin-does-on-your-machine) lists the same.
 
 ### Start using skills
 
@@ -58,7 +60,7 @@ Open Claude Code in your project folder and run:
 
 This inventories your project files, classifies document types, and adds construction context to your project's `CLAUDE.md` (run `/init` first if you don't have one).
 
-> **Upgrading a clone from an earlier version?** Pull the update and re-run `./setup` once to clean up the old per-skill links. Remove the `@~/.claude/skills/construction/.claude/skills/CLAUDE.md` line from your project's `CLAUDE.md`: that guide now ships as the `construction-guide` skill.
+In a project folder (one with `.construction/`, or a `CLAUDE.md` with project-setup's section), the plugin's project-rules hook refuses three kinds of tool call that the skills' rules forbid: inline Python, writes under `.construction/` outside `.construction/skills/`, and database clients. [Troubleshooting](docs/TROUBLESHOOTING.md#blocked-by-the-construction-plugins-project-rules) explains the message and how to turn the hook off.
 
 To check that everything works on your machine, follow [Validating your install](docs/VALIDATING.md).
 
@@ -88,7 +90,11 @@ Each bar marks where in the project a skill does most of its work, and the tag b
 | `/construction:tag-audit-and-takeoff` | Count tagged elements across sheets and audit tag completeness |
 | `/construction:construction-guide` | Operating guide Claude loads before working with your documents (data-access rules, conventions, document precedence) |
 
-Type `/construction:` in Claude Code to list every skill. Claude also runs them on its own when your request matches.
+Type `/construction:` in Claude Code to list every skill. Claude starts four on its own when your request matches: construction-guide, code-researcher, pe-review and spec-splitter. The other ten start only when you type them.
+
+### With AgentCM or without
+
+With AgentCM, AgentCM splits the drawing sets (Split & Rename) and reads the spec manuals' text, and `/construction:project-setup` only reports its orientation. `/construction:sheet-splitter` splits nothing and points you to Split & Rename. `/construction:spec-splitter` splits and extracts only the manuals AgentCM couldn't read, and builds section PDFs of a manual AgentCM has read only when you ask for them. Without AgentCM, each skill does its own work on the project folder.
 
 ## How the skills work together
 
@@ -116,7 +122,16 @@ Every skill has an eval case that passed on Windows with Sonnet through the eval
 
 ### Test documents
 
-The evals run on the plans and specifications of Sanibel Fire and Rescue Station 172 (Sanibel, Florida; 100% Construction Documents, January 2024), which are publicly available. To run the real-document cases yourself, download the bid set from the documents the Sanibel Fire and Rescue District posted with its Invitation to Bid 24-001 (https://sfrd.specialdistrict.org/itb-24-001), and place the PDFs under `evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/`. [`docs/RUNNING_EVALS.md`](docs/RUNNING_EVALS.md#get-test-documents) names the six files.
+The real-document evals run on the plans and specifications of Sanibel Fire and Rescue Station 172 (Sanibel, Florida; 100% Construction Documents, January 2024). They are optional: the smoke cases and a first try need only the small sample projects built into the repository. To run the real-document cases yourself, you need these six files, under `evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/`:
+
+- `SFRD #172_BID SET - Architectural Set_2024.01.05.pdf`
+- `SFRD #172_BID SET - Civil_2023.12.22.pdf`
+- `SFRD #172_BID SET - Electrical_2024.01.05.pdf`
+- `SFRD #172_BID SET - Mechanical_2024.01.05.pdf`
+- `2024-01-05 - SANIBEL FS - CD SPECS - VOL-1.pdf`
+- `2024-01-05 - SANIBEL FS - CD SPECS - VOL-2.pdf`
+
+The Sanibel Fire and Rescue District posted them with its Invitation to Bid 24-001 (https://sfrd.specialdistrict.org/itb-24-001), and that page may no longer list them. **The district's procurement page now lists Station 171's bid set (files named `SFRD #171_...`), a different building:** those files are not the test set. [`docs/RUNNING_EVALS.md`](docs/RUNNING_EVALS.md#get-test-documents) gives each file's size and folder.
 
 [Running Evals](docs/RUNNING_EVALS.md) has the file list, where each goes, and the commands. Without the downloads the real-document cases are skipped, not failed.
 

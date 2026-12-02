@@ -52,7 +52,7 @@ If already split, report the count and skip.
 
 ### Step 2: Find ALL Drawing PDFs
 
-Search the project directory for ALL PDFs that are drawings. Many projects have multiple drawing PDFs:
+Search the project directory for ALL PDFs that are drawings, skipping `.claude/` and `.construction/` wherever they are: a per-project clone of the plugin keeps its own sample drawing sets under `.claude/`, and `.construction/` holds working data, not the project's documents. Many projects have multiple drawing PDFs:
 - **Multi-part sets**: Part1.pdf, Part2.pdf, Part3.pdf (split by file size)
 - **Discipline sets**: Architectural.pdf, Civil.pdf, Electrical.pdf, Mechanical.pdf
 - **Single combined**: one large PDF with all sheets
@@ -84,14 +84,14 @@ After splitting, read each page to identify sheet numbers and titles:
 
 Use PDF bookmarks and the title-block text layer only as candidates — they are often abbreviated or stale (e.g. a bookmark "Site Grading Plan" on a sheet printed "Proposed Site Plan"). The printed title block wins. Read the title block by vision whenever there is no candidate, the candidate disagrees with the title-block text, or the sheet number carries a suffix (e.g. `C9.04H`, `K-1.1`).
 
-1. Rasterize the title block region of each page, from the project folder:
+1. Rasterize each page whole (the title block is read from the full sheet image), from the project folder:
 ```bash
 mkdir -p ".construction/skills/sheet-splitter/pages"
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py" "{sheets_dir}/page_NNN.pdf" 1 --dpi 200 --output ".construction/skills/sheet-splitter/pages/tb_NNN.png"
 ```
 Title-block images are working data: keep them under `.construction/skills/sheet-splitter/pages/`. Never put them in the sheets folder, where the PE's split sheets are, and never in `/tmp` or any other folder outside the project.
 
-2. Use vision on the rasterized title block: "Read the title block on this construction drawing. What is the sheet number and sheet title?"
+2. Use vision on the title block in the page image: "Read the title block on this construction drawing. What is the sheet number and sheet title?"
 
 3. Rename the file: `page_001.pdf` → `A-1.1 - FLOOR PLAN.pdf`
 
@@ -107,7 +107,7 @@ The cover or title sheet usually lists every sheet in a drawing index (also call
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py" "{sheets_dir}/{index sheet}.pdf"
 ```
-If the page shows VISION, rasterize the index's area (`--crop x1,y1,x2,y2`, percentages of the page) and read it by vision:
+If the page shows VISION, rasterize the index's area (`--crop x1,y1,x2,y2`, percentages of the page; a 0-1 box from the text layer is multiplied by 100) and read it by vision:
 ```bash
 mkdir -p ".construction/skills/sheet-splitter/pages"
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py" "{sheets_dir}/{index sheet}.pdf" 1 --dpi 200 --crop "x1,y1,x2,y2" --output ".construction/skills/sheet-splitter/pages/index.png"
@@ -184,17 +184,18 @@ When a project has multiple drawing set PDFs (e.g., Architectural, MEP, Civil as
 sheets/
   Architectural_Bid_Set/
     page_001.pdf ... page_050.pdf
+    sheet_index.yaml
   MEP_Bid_Set/
     page_001.pdf ... page_030.pdf
-  sheet_index.yaml  ← merged from all sets
+    sheet_index.yaml
 ```
 
-Pass `--output-dir "{drawings_directory}/sheets/{source_pdf_stem}"` to the split script for each set. The `sheet_index.yaml` merge logic combines entries from all subdirectories into a single index.
+Pass `--output-dir "{drawings_directory}/sheets/{source_pdf_stem}"` to the split script for each set. The script writes each set's `sheet_index.yaml` in that set's folder; there is no merged index, so Steps 4 and 6 update the index next to the sheets they name.
 
 Report to user: number of pages split, how many identified via vision, output location, and the drawing index check (Step 5): the finding's file, its mismatches and the issues logged, or that the index matched or the set has none.
 
 ## File Safety
-Never overwrite existing split sheet PDFs. If `sheets/` directory already contains files, check for conflicts before writing. The `sheet_index.yaml` merge uses additive logic — existing entries are preserved.
+Never overwrite existing split sheet PDFs. If `sheets/` directory already contains files, check for conflicts before writing. The script merges `sheet_index.yaml` by file name: an entry for a page it splits again is replaced (its number and title go back to `needs_identification`), and every other entry is kept.
 
 ---
 

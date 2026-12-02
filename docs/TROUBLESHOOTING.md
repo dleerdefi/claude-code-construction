@@ -20,6 +20,9 @@ If none appear:
 ### Old skills show up twice, or a command runs an old version
 Earlier versions linked (or, on Windows, copied) each skill into `~/.claude/skills/<skill>`. Pull the update and run `./setup` once: it removes those links and moves old copies to `~/.construction-skills/old-skill-copies/`.
 
+### Upgrading a clone from an earlier version
+Pull the update and re-run `./setup` once to clean up the old per-skill links. Remove the `@~/.claude/skills/construction/.claude/skills/CLAUDE.md` line from your project's `CLAUDE.md`: that guide now ships as the `construction-guide` skill.
+
 ### Setup hangs on Windows
 The venv creation or pip install may take a minute on Windows. If it hangs longer than 5 minutes, try:
 ```bash
@@ -35,6 +38,9 @@ This is expected for construction drawings (26-60MB). Skills automatically raste
 
 ### "No .construction/ directory"
 That's fine: skills work without AgentCM, an optional separate tool whose projects are marked by `.construction/project.yaml`. Skills create `.construction/skills/` for their own working data on first use; your deliverables are always saved in the project folder. Run `/construction:project-setup` to inventory your project files.
+
+### "Blocked by the construction plugin's project rules"
+In a construction project, the plugin's hook refuses a tool call that breaks a rule the skills follow: running inline Python (`python -c`, a program fed on stdin), writing under `.construction/` outside `.construction/skills/`, or running a database client. The message tells Claude what to do instead, and Claude usually carries on that way. If you need Claude to do one of these yourself, outside a skill, set `CONSTRUCTION_SKILLS_NO_RULES_HOOK=1` where you start Claude Code (or in the `env` block of your Claude Code settings) and start a new session. The hook acts only in a folder with `.construction/` or a `CLAUDE.md` with a "Construction Project Context" section.
 
 ### Schedule extraction returns few or no rows
 The skill uses two methods: pdfplumber table extraction first, then vision (it rasterizes the sheet and reads the schedule from the image) when pdfplumber finds no table or the result looks garbled. If both give poor results:
