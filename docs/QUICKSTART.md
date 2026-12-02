@@ -25,7 +25,7 @@ Show the person what was found, say what you'll install, and ask once: "Shall I 
 ### Step 2: Install what is missing
 
 - **Windows:** Python with `winget install --id Python.Python.3.12 -e`; Git, if missing, with `winget install --id Git.Git -e`. An installer that asks for administrator rights: the person presses **Yes**.
-- **macOS:** `brew install python@3.12 git`. Without Homebrew, the person installs it from https://brew.sh first, since it asks for their Mac password.
+- **macOS:** `brew install python git`. Without Homebrew, the person installs it from https://brew.sh first, since it asks for their Mac password.
 - **Debian and Ubuntu:** `sudo apt install python3 python3-venv git`. The person runs it in their own terminal, since it asks for their password.
 
 A program installed just now isn't on Claude Code's PATH yet: reopen Claude Code in the same folder before Step 3.

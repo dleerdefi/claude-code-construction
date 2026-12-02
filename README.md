@@ -10,7 +10,7 @@ The skills ship as a Claude Code plugin named `construction` and work on Windows
 |---|---|---|---|
 | [Claude Code](https://claude.ai/code) | ✓ | ✓ | ✓ |
 | Shell for the skills' commands | [Git for Windows](https://git-scm.com/download/win) (Git Bash) | built in | built in |
-| Python 3.10 or newer | `winget install --id Python.Python.3.12 -e`, or the [python.org](https://www.python.org/downloads/) installer (the `py` launcher is fine) | `brew install python@3.12` — Apple's built-in `python3` is 3.9, too old | `sudo apt install python3 python3-venv` (or your distribution's `python3`, 3.10+, with `venv`) |
+| Python 3.10 or newer | `winget install --id Python.Python.3.12 -e`, or the [python.org](https://www.python.org/downloads/) installer (the `py` launcher is fine) | `brew install python` — Apple's built-in `python3` is 3.9, too old | `sudo apt install python3 python3-venv` (or your distribution's `python3`, 3.10+, with `venv`) |
 | `git` | included in Git for Windows (`winget install --id Git.Git -e`) | `brew install git` or `xcode-select --install` | your package manager |
 
 You also need your construction project documents (drawings, specs, bids, etc.).

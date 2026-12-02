@@ -28,12 +28,14 @@ venv_is_current() {
     [ "$(cat "$STAMP")" = "$(cat "$REQUIREMENTS")" ]
 }
 
-# A Python 3.10+ to build the venv with. `py -3` covers Windows installs that
-# only register the launcher; the version check also skips the Microsoft Store
-# `python` alias, which exits non-zero.
+# A Python 3.10+ to build the venv with. The versioned names come right after
+# python3: Homebrew's python@3.12 puts only python3.12 on PATH, while python3
+# stays Apple's 3.9. `py -3` covers Windows installs that only register the
+# launcher; the version check also skips the Microsoft Store `python` alias,
+# which exits non-zero.
 base_python() {
   local cand
-  for cand in python3 python "py -3"; do
+  for cand in python3 python3.13 python3.12 python3.11 python3.10 python "py -3"; do
     if $cand -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then
       echo "$cand"
       return 0
