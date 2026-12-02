@@ -41,12 +41,7 @@ Good: Per 07 84 00 Art. 2.2.B.1 — T-rated systems required for penetrations >4
 Bad:  Per the drawings / Per the specs / Per Section 07 84 00
 ```
 
-<!-- TODO(owner): these grades differ from construction-guide's (Output Standards); which list to keep is the owner's choice -->
-Grade every finding:
-- CONFIRMED — consistent across all relevant documents
-- CONFLICTING — documents disagree; present both with precedence analysis
-- NOT FOUND — expected information absent; state what and where expected
-- OPEN — requires field verification or information not yet available
+Grade every finding with construction-guide's confidence grades (Output Standards): CONFIRMED, PROBABLE, CONFLICTING, NOT FOUND or OPEN.
 
 ### Issue Classification
 
@@ -54,7 +49,7 @@ Every finding must include:
 - **Severity:** Critical / High / Medium / Low
 - **Type:** RFI | Coordination | Buyout | Submittal | Verification | Documentation
 - **Priority:** Immediate (before next trade) | Before Production | During Submittals | Pre-Closeout
-- **Status:** CONFIRMED | CONFLICTING | NOT FOUND | OPEN (as graded above)
+- **Status:** CONFIRMED | PROBABLE | CONFLICTING | NOT FOUND | OPEN (as graded above)
 
 When conflicts or gaps are found, format as RFI-ready: Subject, References, Issue, Contractor's Interpretation (labeled), Impact.
 

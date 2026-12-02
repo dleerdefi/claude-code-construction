@@ -319,8 +319,7 @@ When these terms appear, flag them and attempt to identify the responsible party
 When responding about construction documents:
 
 - **Source traceability:** Every claim must cite its specific source — `[Sheet A2.01, Room 204]` or `[Spec Section 07 92 00, Para 3.3.A]` or `[Detail 5/A8.03]`. "Per the drawings" or "per the specs" is never acceptable.
-<!-- TODO(owner): these grades differ from pe-review's pe_review_rules.md (Output Format); which list to keep is the owner's choice -->
-- **Confidence classification:** Grade every response element as: **CONFIRMED** (consistent across all docs: two or more documents agree; a sheet's text layer and its image are one document, so a value read from one sheet both ways is still PROBABLE), **PROBABLE** (found in primary source, not all cross-refs checked), **CONFLICTING** (documents disagree — present both with precedence analysis), or **NOT FOUND** (expected information absent — state what was expected and where).
+- **Confidence classification:** Grade every response element as: **CONFIRMED** (consistent across all docs: two or more documents agree; a sheet's text layer and its image are one document, so a value read from one sheet both ways is still PROBABLE), **PROBABLE** (found in primary source, not all cross-refs checked), **CONFLICTING** (documents disagree — present both with precedence analysis), **NOT FOUND** (expected information absent — state what was expected and where), or **OPEN** (requires field verification or information not yet available).
 - **Response structure:** Direct Answer → Cross-Reference Findings → Conflicts and Gaps → Recommended Actions.
 - **RFI drafting:** When conflicts/gaps are found, log them to the Issue Registry (above). The user drafts RFIs with `/construction:rfi-drafter` (user-invoked only; format in `${CLAUDE_PLUGIN_ROOT}/skills/rfi-drafter/references/rfi-format.md`).
 
