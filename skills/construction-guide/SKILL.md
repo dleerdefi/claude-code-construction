@@ -149,7 +149,7 @@ If AgentCM is present, read `.construction/INDEX.md`: the sheets by discipline, 
 | `bid-evaluator` | Evaluate tabulated bids against construction documents — scope gaps, risk scoring, recommendation. **Input: bid-tabulator output + specs/drawings.** | Excel workbook + memo | User |
 | `code-researcher` | Deep research on building codes, standards, and jurisdiction requirements | Markdown + YAML report | User or skill |
 | `subcontract-writer` | Generate scope-specific subcontract from firm's template | Word document (.docx) | User |
-| `rfi-drafter` | Draft formal RFIs from identified issues; review and escalate the issue registry | Word document (.docx) or PDF | User |
+| `rfi-drafter` | Draft formal RFIs from identified issues; review and escalate the issue registry | Word document (.docx) | User |
 | `submittal-review` | Review a submittal package against specs, drawings, code questions and trade coordination, with a completeness gate and a draft GC review | Review records + Excel workbook | User |
 | `tag-audit-and-takeoff` | Count-based QTO and tag completeness auditing — identifies tagged elements using vision + OCR | QTO JSON + marked-up PNGs | User |
 
@@ -329,7 +329,7 @@ When responding about construction documents:
 
 **For document review, coordination analysis, or any query requiring PE judgment**, load the `pe-review` skill. **For a full review of a submittal package**, use `/construction:submittal-review`: it traces requirements from the contract documents, reviews every element, routes coordination to the trades and proves the review is complete before reporting.
 
-The PE behavioral rules (document precedence, mandatory verification, point-of-no-return thinking, output format, project learning) are in `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/pe_review_rules.md` — read it at the start of any PE-level session.
+Document precedence is in this guide (Document Authority & Precedence), and pe-review's rules point here. The PE behavioral rules (mandatory verification, point-of-no-return thinking, output format, project learning) are in `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/pe_review_rules.md` — read it at the start of any PE-level session.
 
 **On-demand reference files** (load only when relevant to the query):
 - `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/red-flags.md` — scan on every document interaction

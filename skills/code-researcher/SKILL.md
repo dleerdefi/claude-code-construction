@@ -124,6 +124,7 @@ Collect minimum required project parameters. Check in this order:
 
 **Project documents (read directly):**
 - Architectural title block — project name, location, jurisdiction
+- The set's code summary or life-safety sheet (often G-001 or LS-001) — the codes and editions the design team used, occupancy, construction type
 - Spec Section 01 10 00 (Summary of Work) — occupancy, construction type,
   project description
 - Spec Section 01 40 00 (Quality Requirements) — codes the design team has

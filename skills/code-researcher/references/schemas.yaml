@@ -24,7 +24,7 @@ project_context:
   building_height_stories: 0
   building_gross_area_sf: 0
   sprinklered: null           # true | false | partial | unknown
-  year_of_design: ""          # infer from drawing date — determines code edition
+  year_of_design: ""          # read from the set's code summary or life-safety sheet, confirmed against the jurisdiction's adoption; the drawing date is only a hint
   ahj:                        # Authority Having Jurisdiction
     building_department: ""
     fire_marshal: ""
