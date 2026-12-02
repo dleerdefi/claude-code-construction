@@ -254,18 +254,19 @@ def _absolute(p: str) -> bool:
     return p.startswith(("/", "~", "\\")) or bool(re.match(r"^[A-Za-z]:", p))
 
 
-def shell_write_targets(command: str, workspace: str) -> list[str]:
-    """Paths a shell command writes (redirects, -o/--output, mkdir, touch, rm, tee, cp/mv destinations,
-    sed -i) that lie outside the workspace. Relative paths follow the command's own cd; a path behind a
-    variable the command never sets is skipped rather than guessed."""
-    ws = normalize(workspace)
-    cwd: str | None = ws
+def shell_writes(command: str, cwd: str | None) -> list[tuple[str, str]]:
+    """Every path a shell command writes, as (how, path): a redirect (`>`), an output option (`-o`, `--output`),
+    mkdir, touch, rm, rmdir, tee, a cp or mv destination, or sed -i; and each file mv takes away ("mv-from"). Relative
+    paths follow the command's own cd from `cwd` and come back normalized; a path behind a variable the command never
+    sets is skipped rather than guessed, and so is /dev/null. The plugin's PreToolUse hook
+    (scripts/hooks/project_rules.py) reads the same list."""
+    cwd = normalize(cwd) if cwd is not None else None
     previous: str | None = None  # where `cd -` goes
     variables: dict[str, str] = {}
-    outside: list[str] = []
+    writes: list[tuple[str, str]] = []
     body = _HEREDOC.sub(" ", command)
 
-    def check(raw: str) -> None:
+    def check(how: str, raw: str) -> None:
         word = _expand(_unquote(raw.strip()), variables)
         if not word or word.startswith("&") or word == "-":
             return
@@ -277,13 +278,12 @@ def shell_write_targets(command: str, workspace: str) -> list[str]:
             target = normalize(cwd + "/" + word)
         if target.lower().startswith("/dev/") or target.lower() in ("/dev/null", "nul"):
             return
-        if not _is_under(target, ws):
-            outside.append(target)
+        writes.append((how, target))
 
     for seg, mask in _segments(body):
         redirects = list(_REDIRECT.finditer(mask))
         for m in redirects:
-            check(seg[m.start(1):m.end(1)])
+            check(">", seg[m.start(1):m.end(1)])
         bare = seg
         for m in reversed(redirects):
             bare = bare[:m.start()] + " " + bare[m.end():]
@@ -291,7 +291,7 @@ def shell_write_targets(command: str, workspace: str) -> list[str]:
         first = next((w for w in words if not _ASSIGNMENT.match(w)), "")
         if os.path.basename(first) not in READ_ONLY:  # grep -o is not an output file
             for m in _OUTPUT_OPTION.finditer(mask):
-                check(seg[m.start(1):m.end(1)])
+                check("-o", seg[m.start(1):m.end(1)])
         while words and _ASSIGNMENT.match(words[0]):
             name, value = _ASSIGNMENT.match(words[0]).groups()
             expanded = _expand(value, variables)
@@ -317,12 +317,23 @@ def shell_write_targets(command: str, workspace: str) -> list[str]:
                 cwd = normalize(cwd + "/" + target)
         elif cmd in WRITE_COMMANDS:
             for a in operands:
-                check(a)
+                check(cmd, a)
         elif cmd in LAST_OPERAND and len(operands) >= 2:
-            check(operands[-1])
+            check(cmd, operands[-1])
+            if cmd == "mv":
+                for a in operands[:-1]:
+                    check("mv-from", a)
         elif cmd == "sed" and any(a == "-i" or a.startswith("-i") for a in args) and operands:
-            check(operands[-1])
-    return outside
+            check(cmd, operands[-1])
+    return writes
+
+
+def shell_write_targets(command: str, workspace: str) -> list[str]:
+    """Paths a shell command writes (redirects, -o/--output, mkdir, touch, rm, tee, cp/mv destinations,
+    sed -i) that lie outside the workspace. Relative paths follow the command's own cd; a path behind a
+    variable the command never sets is skipped rather than guessed. A file moved in from outside is not one."""
+    ws = normalize(workspace)
+    return [target for how, target in shell_writes(command, ws) if how != "mv-from" and not _is_under(target, ws)]
 
 
 def outside_writes(tool_uses: list[dict], guard_log: list[dict], workspace: str) -> list[str]:

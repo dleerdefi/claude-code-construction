@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from guard import Policy, decide, normalize, shell_paths  # noqa: E402
+from guard import Policy, decide, normalize, shell_paths, shell_write_targets, shell_writes  # noqa: E402
 
 WS = os.path.join(tempfile.gettempdir(), "construction-eval", "case-r1")
 PLUGIN = "C:/plugin" if os.name == "nt" else "/opt/plugin"
@@ -150,6 +150,31 @@ class FileWrites(unittest.TestCase):
 
     def test_other_tools_are_not_decided_here(self):
         self.assertTrue(decide("Read", {"file_path": "/anything"}, POLICY).allow)
+
+
+class ShellWrites(unittest.TestCase):
+    """shell_writes lists every write with how it is made; shell_write_targets keeps those outside the workspace."""
+
+    def test_each_write_with_how_it_is_made(self):
+        cmd = 'cd "sub dir" && echo x > a.txt; rm -rf old && cp a.txt "/elsewhere/b.txt" && sed -i s/x/y/ c.txt'
+        self.assertEqual(shell_writes(cmd, "/work"), [
+            (">", "/work/sub dir/a.txt"), ("rm", "/work/sub dir/old"),
+            ("cp", "/elsewhere/b.txt"), ("sed", "/work/sub dir/c.txt")])
+
+    def test_output_option_tee_and_dev_null(self):
+        cmd = "tool --output out.png 2>/dev/null | tee log.txt"
+        self.assertEqual(shell_writes(cmd, "/work"), [("-o", "/work/out.png"), ("tee", "/work/log.txt")])
+
+    def test_mv_takes_its_sources_away(self):
+        self.assertEqual(shell_writes("mv a.json b.json done/", "/work"), [
+            ("mv", "/work/done"), ("mv-from", "/work/a.json"), ("mv-from", "/work/b.json")])
+        self.assertEqual(shell_write_targets("mv /elsewhere/a.json .", "/work"), [])
+
+    def test_unknown_folder_skips_relative_paths(self):
+        self.assertEqual(shell_writes('cd "$SOMEWHERE" && touch a /abs/b', "/work"), [("touch", "/abs/b")])
+
+    def test_targets_outside_the_workspace_only(self):
+        self.assertEqual(shell_write_targets("touch a /abs/b", "/work"), ["/abs/b"])
 
 
 if __name__ == "__main__":
