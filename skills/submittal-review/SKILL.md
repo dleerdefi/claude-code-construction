@@ -54,7 +54,7 @@ routing.json          each trade that must act: what to send, what is needed bac
 prior.json            resubmittals only: what happened to each prior finding
 ```
 
-`state.yaml` carries `status`. On restart, read it and resume at the step after the last completed one.
+`state.yaml` carries `status`: the last step completed. Set it at the end of every step, not only at intake and completion: `intake` (1), `trace` (2), `inventory` (3), `checkpoint` (4), `review` (5), `package` (6), `routing` (7), `gate` (8), `report` (9), then `complete`. On restart, read it and resume at the step after the last completed one.
 
 ---
 

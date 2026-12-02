@@ -127,6 +127,7 @@ Process each bid PDF individually. For each bid:
 **State persistence** — write `extraction_state.yaml` after each bid, every run, so an interrupted run resumes:
 ```yaml
 # .construction/skills/bid-tabulator/extraction_state.yaml
+status: in_progress   # complete once the comparison workbook is written (Step 4)
 scope: "Division 09 - Finishes"
 total_bids: 12
 processed: 5

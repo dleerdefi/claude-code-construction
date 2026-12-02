@@ -407,8 +407,8 @@ For each section in the queue, perform Steps 1-2 as a unit:
 2. Check `quality_rating` in manifest (spec-splitter's text only) — if POOR or DEGRADED, minimum confidence = MEDIUM
 3. Identify submittals (Step 1)
 4. Score confidence (Step 2)
-5. Append extracted items to your in-memory accumulator (the JSON array you are building)
-6. Update state file (increment processed, update queue_remaining)
+5. Add the section's items to `submittal_items` in the items file on disk, with the Write tool, before the next section: nothing is held in memory until Step 3
+6. Then update the state file (increment processed, update queue_remaining)
 7. **Compact**: Release the section text from context. Only carry forward the state file path, running item count, and next section in queue.
 
 **Parallel processing (recommended for 60+ sections):**

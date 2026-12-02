@@ -162,6 +162,8 @@ Parse the user's question to identify:
 Write to `.construction/skills/code-researcher/scope_definition.yaml` using the schema at:
 → `${CLAUDE_SKILL_DIR}/references/schemas.yaml` § scope_definition
 
+Write it with `confirmed: false`; set `confirmed: true` only when the user confirms the scope at 1c.
+
 Research topics are generated from the combination of:
 - The work type (resinous flooring → surface profile requirements, slip
   resistance, chemical resistance, substrate preparation)
@@ -468,7 +470,8 @@ Check for `.construction/skills/code-researcher/` before starting:
 | Files Present | State | Action |
 |---------------|-------|--------|
 | Nothing | Fresh start | Begin Phase 1 |
-| `scope_definition.yaml` only | Scope confirmed, research not started | Begin Phase 2 |
+| `scope_definition.yaml` only, `confirmed: false` | Scope not yet confirmed | Show the 1c checkpoint again |
+| `scope_definition.yaml` only, `confirmed: true` | Scope confirmed, research not started | Begin Phase 2 |
 | `pass1_summary.yaml` | Project extraction done | Begin Phase 3 |
 | `topics/` partial | Research in progress | Resume from next unresearched topic |
 | All topics complete, no `gap_analysis.yaml` | Research done | Begin Phase 4 |

@@ -35,6 +35,7 @@ project_context:
 # Write to: .construction/skills/code-researcher/scope_definition.yaml
 # ═══════════════════════════════════════════════════════════════
 scope_definition:
+  confirmed: false             # true only after the user confirms the scope at 1c
   research_question: "Are there code requirements for resinous flooring that we haven't addressed?"
   target_scope:
     spec_sections:
