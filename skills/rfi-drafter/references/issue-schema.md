@@ -17,7 +17,7 @@ Issues are stored as individual JSON files:
 └── ...
 ```
 
-Issue IDs are sequential within the project. Use `scripts/issue_manager.py`
+Issue IDs are sequential within the project. Use `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py`
 to create, list, update, and escalate issues.
 
 ## Record Schema

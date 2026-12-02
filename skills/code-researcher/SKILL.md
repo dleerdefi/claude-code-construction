@@ -164,6 +164,7 @@ addressed — your job is to identify everything they should have considered.
 
 Present to the user:
 
+<!-- TODO(owner): "Code year: [inferred from drawing date]" below differs from Phase 3a's "Do not assume the latest published edition is what's adopted"; which to keep is the owner's choice -->
 ```
 I have enough context to start. Before I begin research, here's what I'm planning:
 
@@ -218,7 +219,7 @@ For each spec section in scope:
 
 For drawing sheets:
 - Read title block, notes, schedules, and details relevant to the scope
-- In AgentCM mode, search the sheet's text in `.construction/sheets/` and look at a box with `crop.sh` (`reference/agentcm-mode.md`). Otherwise rasterize the sheet (`{page}` is 1-based; a split sheet PDF has one page) and read it with vision; a schedule with a text layer can be read from `pdf_text.py`'s dump, and a region cropped with `crop_region.py`:
+- In AgentCM mode, search the sheet's text in `.construction/sheets/` and look at a box with `crop.sh` (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`). Otherwise rasterize the sheet (`{page}` is 1-based; a split sheet PDF has one page) and read it with vision; a schedule with a text layer can be read from `pdf_text.py`'s dump, and a region cropped with `crop_region.py`:
   ```bash
   "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py" "{sheet.pdf}" {page} --dpi 200 --output ".construction/skills/code-researcher/pages/{sheet}.png"
   "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py" ".construction/skills/code-researcher/pages/{sheet}.png" --box {x1},{y1},{x2},{y2} --normalized --output ".construction/skills/code-researcher/pages/{sheet}_detail.png"
@@ -479,5 +480,5 @@ Never overwrite an existing gap report. Version output files (`_v2`, `_v3`) if a
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — flat-file mode: spec section and sheet text, with a TEXT/VISION verdict per page (Phase 2a). In AgentCM mode, only on a read manual's pages in no section (`--pages`), never on a section's pages or a drawing
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` and `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` — flat-file mode: page images for vision, into `.construction/skills/code-researcher/pages/` (Phase 2a). In AgentCM mode, only a read manual's page in no section; drawings go through `crop.sh`
 - `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`reference/agentcm-mode.md`)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log a code gap the design team must answer to the Issue Registry (command and severity mapping in construction-guide)

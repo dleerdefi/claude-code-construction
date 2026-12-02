@@ -64,6 +64,7 @@ subcontract. The bid is the source of truth for the contract sum, quantities,
 and unit rates. Which file is the awarded bid?
 ```
 
+<!-- TODO(owner): Phase 1 reads the template (Slot A) first; Phase 2 says "Slot B Extraction (Bid Document) — Run First". Which order to keep is the owner's choice -->
 Read Slot A first to understand the required article structure. Note every article heading. Flag any article that requires project-specific content (not just boilerplate) — these become required extraction targets in Phase 2.
 
 If no template is provided, ask: "Do you have a standard subcontract template?" If none available, use AIA A401-style structure as fallback.

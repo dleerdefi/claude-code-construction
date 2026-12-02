@@ -233,7 +233,7 @@ The `spec_index.yaml` and `manifest.json` files are the record of the split and 
 Report to user: number of sections split, total pages, text extraction quality summary (GOOD/DEGRADED/POOR counts), and output locations.
 
 ## File Safety
-Never overwrite existing split spec PDFs or extracted text. The split script skips existing sections. Text extraction overwrites only with `--force`. The `spec_index.yaml` merge is additive.
+The split script writes every section it finds and replaces a section PDF already there, so check the output folder before splitting a manual again (Step 1 skips the split when sections exist). Text extraction skips a section that already has its `.txt` and overwrites only with `--force`. The `spec_index.yaml` merge is additive.
 
 ---
 

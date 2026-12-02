@@ -22,10 +22,13 @@ This skill uses a three-tier approach:
 - **GUIDED** (decision tree, Claude picks the branch): Confidence scoring, output location discovery. Follow the decision logic; adapt thresholds to what you observe.
 - **FLEXIBLE** (domain knowledge, Claude thinks): Identifying what is actually a submittal item, distinguishing submittals from boilerplate, resolving ambiguity, handling non-standard spec formats. Use your understanding of construction documents and the domain knowledge below.
 
-**Allowed scripts — exhaustive list.** Only execute these scripts during this skill:
-- `export_submittal_log.py` — Excel output from assembled JSON (Step 4)
-- `write_finding.py` — a finding in `.construction/skills/submittal-log-generator/findings/` (Step 5)
+## Allowed Scripts
+
+Only execute these scripts during this skill:
+- `${CLAUDE_SKILL_DIR}/scripts/export_submittal_log.py` — Excel output from assembled JSON (Step 4)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — a finding in `.construction/skills/submittal-log-generator/findings/` (Step 5)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log a submittal requirement with no matching spec product to the Issue Registry (command and severity mapping in construction-guide)
+
 Do not create, generate, or write any `.py`, `.sh`, or other script files. All data assembly is Claude writing JSON directly.
 
 ## Current Submittal State
@@ -351,7 +354,7 @@ This JSON file is the data contract between Claude's intelligence and the rigid 
 **Assembly rules:**
 - Write `submittal_extraction_items.json` yourself — you have the schema above, write the JSON directly.
 - If you parallelized via batch files, merge them with `jq` (see Per-Section Processing Pattern) — do not write a Python script to merge.
-- The only scripts you execute are `export_submittal_log.py` (Step 4) and `write_finding.py` (Step 5).
+- Run only the scripts in Allowed Scripts (above).
 
 ### Step 4: Excel Output — RIGID
 
@@ -465,7 +468,7 @@ The engineer makes the final decision on what to keep or remove.
 - Does not create a transmittal or submission package
 - Does not validate submittals against 01 33 00 requirements
 - Does not replace PE review — the flagging system is designed to SUPPORT human review, not eliminate it
-- Does not require custom scripts — all data assembly is Claude writing JSON directly; only `export_submittal_log.py` and `write_finding.py` are executed
+- Does not require custom scripts — all data assembly is Claude writing JSON directly; the scripts it runs are in Allowed Scripts (above)
 
 ## File Safety
 Never overwrite an existing submittal log. The export script uses `safe_output_path()` which appends `_v2`, `_v3`, etc. automatically.

@@ -55,7 +55,7 @@ Read `.construction/project.yaml` at the project root: present and readable mean
 - Discover sheet images from CLAUDE.md or user-provided paths; rasterize sheet
   PDFs with `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py" "<pdf>" <page> --dpi 200 --output ".construction/skills/tag-audit-and-takeoff/pages/<sheet>.png"`
   (working data: never `/tmp` or any other folder outside the project)
-- Vision-only pipeline (Steps 2-3 skipped)
+- Vision-only pipeline: Step 2 identifies the tags; Steps 3-5 are skipped
 - Write marked-up PNGs and the Excel workbook to the project directory; the QTO
   JSON goes to `.construction/skills/tag-audit-and-takeoff/qto/` (Step 8)
 
@@ -497,4 +497,4 @@ coverage. Gaps on sheets: [list]." No schedule → report raw counts.
 - `scripts/qto_to_xlsx.py` — QTO Excel export (6-sheet workbook; computes and prints confirmed, to confirm and possible total, and lists rejected tags apart; refuses a tag listed twice)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log schedule/drawing count mismatches to the Issue Registry (command and severity mapping in construction-guide)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — record the QTO as a finding (Step 8)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data other than a missed tag (`reference/agentcm-mode.md`), and, with `--once`, a tag seen on the drawing that AgentCM has no text for (Step 8)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data other than a missed tag (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`), and, with `--once`, a tag seen on the drawing that AgentCM has no text for (Step 8)

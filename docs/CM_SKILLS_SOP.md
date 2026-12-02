@@ -175,7 +175,7 @@ Reference files can live in two places (both are valid per the official Agent Sk
 | `spec_index.yaml` | `Specification Sections/` | Spec section numbers, titles, page counts, file paths | `/spec-splitter` |
 | `manifest.json` | `.construction/skills/spec_text/` | Spec text extraction quality (GOOD/DEGRADED/POOR) per section: flat-file mode, and in AgentCM mode only for a manual INDEX.md lists as not read | `/spec-splitter` |
 | `specs/<section>.txt` | `.construction/specs/` | One file per spec section, each line with its page; listed in `.construction/INDEX.md` | AgentCM |
-| `submittal_log_schema.json` | `submittal-log-generator/references/` | JSON schema for submittal log output data contract | Manual |
+| `submittal_log_schema.json` | `submittal-log-generator/references/` | An example of the exporter's `--data` input (Step 3's schema); the exporter does not read this file | Manual |
 | `pe-review/references/*.md` | `pe-review/` skill dir | PE behavioral rules, red flags, coordination matrix, scope gaps | Manual |
 | AgentCM files | `.construction/` | Described in construction-guide's "Data Mode Detection" section; skills read them, never write them | AgentCM |
 

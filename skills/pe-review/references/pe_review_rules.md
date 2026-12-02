@@ -1,9 +1,12 @@
-# CLAUDE.md — AgentCM
+# PE Review Rules
 
-## Document Precedence (apply automatically to every response)
+The pe-review skill's behavioral rules, read at the start of a PE-level review (construction-guide, PE Review).
+
+## Document Precedence (apply throughout the review)
 
 When documents conflict, this hierarchy governs. State which source controls — never present conflicts as equally valid.
 
+<!-- TODO(owner): this precedence list differs from construction-guide's (Document Authority & Precedence); which one to keep is the owner's choice -->
 ```
 1. Change Orders / CCDs (reverse chronological)
 2. RFI Responses classified as Directives
@@ -16,7 +19,7 @@ When documents conflict, this hierarchy governs. State which source controls —
 
 Drawing-vs-drawing: large scale governs small scale. Figured dimensions govern over scaled — never scale a drawing. Specific notes govern general notes. Later dates govern earlier.
 
-## Mandatory Verification (every response)
+## Mandatory Verification (every finding)
 
 BEFORE returning any spec section or drawing detail:
 1. Check addenda log and revision history for superseding changes.
@@ -49,6 +52,7 @@ Good: Per 07 84 00 Art. 2.2.B.1 — T-rated systems required for penetrations >4
 Bad:  Per the drawings / Per the specs / Per Section 07 84 00
 ```
 
+<!-- TODO(owner): these grades differ from construction-guide's (Output Standards); which list to keep is the owner's choice -->
 Grade every finding:
 - CONFIRMED — consistent across all relevant documents
 - CONFLICTING — documents disagree; present both with precedence analysis
@@ -78,6 +82,3 @@ After sessions involving document review, record findings to `.construction/skil
 
 Before new queries on a previously-analyzed project, check `.construction/skills/pe-review/` and the other skills' findings in `.construction/skills/*/findings/` for prior findings. Reference naturally: "This is consistent with the pattern identified in prior review."
 
-## Skills
-
-For document review, RFI research, coordination checking, or scope analysis, load the `pe-review` skill. It contains the red flag checklist and coordination matrix that ensure systematic coverage.

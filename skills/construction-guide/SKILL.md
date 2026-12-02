@@ -51,7 +51,7 @@ When a user asks about drawing content (rooms, dimensions, callouts, details, sc
 
 ### With AgentCM
 
-Find the sheet in `.construction/INDEX.md`, search its text in `.construction/sheets/` as `.construction/CLAUDE.md` describes, and look only at the box the text points to, with `crop.sh` (`reference/agentcm-mode.md`, "Looking at a drawing"). `crop.sh` takes the sheet's number, so there is no page number to convert; INDEX.md's PDF page is 1-based.
+Find the sheet in `.construction/INDEX.md`, search its text in `.construction/sheets/` as `.construction/CLAUDE.md` describes, and look only at the box the text points to, with `crop.sh` (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`, "Looking at a drawing"). `crop.sh` takes the sheet's number, so there is no page number to convert; INDEX.md's PDF page is 1-based.
 
 ### Without AgentCM (unguided reading)
 
@@ -117,7 +117,7 @@ Construction documents form a dense web of references. When resolving cross-refe
 When first opening a construction project or when asked "what's in this project":
 
 ### AgentCM Fast Path
-If AgentCM is present, read `.construction/INDEX.md`: the sheets by discipline, the specification sections, the schedules and legends, and how many rooms are known. Check `.construction/pending.tsv`: the sheets AgentCM is behind on (`queued`, `failed`) and the files edited outside it (`edited`), whose content may be stale (`reference/agentcm-mode.md`). `.construction/index/file_manifest.yaml` classifies every other file in the folder (submittals, RFIs, correspondence). Present the summary immediately.
+If AgentCM is present, read `.construction/INDEX.md`: the sheets by discipline, the specification sections, the schedules and legends, and how many rooms are known. Check `.construction/pending.tsv`: the sheets AgentCM is behind on (`queued`, `failed`) and the files edited outside it (`edited`), whose content may be stale (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`). `.construction/index/file_manifest.yaml` classifies every other file in the folder (submittals, RFIs, correspondence). Present the summary immediately.
 
 ### No AgentCM
 1. Scan the project directory for PDFs, specs, drawings
@@ -224,7 +224,7 @@ These readers are the toolkit: never write Python of your own (`python -c`, a sc
   - `.construction/skills/<skill>/` — one skill's own state (e.g. `bid-tabulator/bids/`)
   - `.construction/skills/<skill>/findings/` — the skill's findings (`write_finding.py --skill <skill>`), in both modes
   - `.construction/skills/corrections.tsv` — corrections of AgentCM's data for the PE to resolve (AgentCM mode, `corrections_append.py` only)
-  - `.construction/skills/<skill>/outbox/` — a payload for AgentCM's write endpoints that waits while AgentCM is closed (AgentCM mode; `reference/agentcm-mode.md`)
+  - `.construction/skills/<skill>/outbox/` — a payload for AgentCM's write endpoints that waits while AgentCM is closed (AgentCM mode; `${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
 - **AgentCM's data** changes only through its write endpoints (the API), and only when AgentCM is present (`.construction/project.yaml` exists). Every file in `.construction/` outside `.construction/skills/` belongs to AgentCM: read it, never write it.
 
 Older versions wrote working data directly into `.construction/` (`spec_text/`, `issues/`, `bid_tab/`, `code_research/`, `submittal_*`, `rfi_template_map.json`, `project_context.yaml`, `qto/`). If you find one of those and its `.construction/skills/` counterpart doesn't exist, copy it there before continuing and leave the old one as it is.
@@ -251,6 +251,7 @@ Apply these rules automatically when answering ANY question about construction d
 
 When information conflicts between documents, the following precedence governs. Do not present conflicting information as equally valid without stating which source controls.
 
+<!-- TODO(owner): this precedence list differs from pe-review's pe_review_rules.md; which one to keep is the owner's choice -->
 ```
 1. Agreement (Owner–Contractor)
 2. Modifications (Change Orders, in reverse chronological order)
@@ -314,9 +315,10 @@ When these terms appear, flag them and attempt to identify the responsible party
 When responding about construction documents:
 
 - **Source traceability:** Every claim must cite its specific source — `[Sheet A2.01, Room 204]` or `[Spec Section 07 92 00, Para 3.3.A]` or `[Detail 5/A8.03]`. "Per the drawings" or "per the specs" is never acceptable.
+<!-- TODO(owner): these grades differ from pe-review's pe_review_rules.md (Output Format); which list to keep is the owner's choice -->
 - **Confidence classification:** Grade every response element as: **CONFIRMED** (consistent across all docs: two or more documents agree; a sheet's text layer and its image are one document, so a value read from one sheet both ways is still PROBABLE), **PROBABLE** (found in primary source, not all cross-refs checked), **CONFLICTING** (documents disagree — present both with precedence analysis), or **NOT FOUND** (expected information absent — state what was expected and where).
 - **Response structure:** Direct Answer → Cross-Reference Findings → Conflicts and Gaps → Recommended Actions.
-- **RFI drafting:** When conflicts/gaps are found, log them to the Issue Registry (above). The user drafts RFIs with `/construction:rfi-drafter` (user-invoked only; format in its `references/rfi-format.md`).
+- **RFI drafting:** When conflicts/gaps are found, log them to the Issue Registry (above). The user drafts RFIs with `/construction:rfi-drafter` (user-invoked only; format in `${CLAUDE_PLUGIN_ROOT}/skills/rfi-drafter/references/rfi-format.md`).
 
 ---
 
@@ -324,13 +326,13 @@ When responding about construction documents:
 
 **For document review, coordination analysis, or any query requiring PE judgment**, load the `pe-review` skill. **For a full review of a submittal package**, use `/construction:submittal-review`: it traces requirements from the contract documents, reviews every element, routes coordination to the trades and proves the review is complete before reporting.
 
-The PE behavioral rules (document precedence, mandatory verification, point-of-no-return thinking, output format, project learning) are in the pe-review skill's `references/pe_review_rules.md` — read it at the start of any PE-level session.
+The PE behavioral rules (document precedence, mandatory verification, point-of-no-return thinking, output format, project learning) are in `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/pe_review_rules.md` — read it at the start of any PE-level session.
 
 **On-demand reference files** (load only when relevant to the query):
-- `references/red-flags.md` — scan on every document interaction
-- `references/coordination-matrix.md` — when query spans multiple trades
-- `references/absence-checklists.md` — when verifying completeness for a scope
-- `references/scope-gaps.md` — when encountering trade boundary ambiguities
+- `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/red-flags.md` — scan on every document interaction
+- `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/coordination-matrix.md` — when query spans multiple trades
+- `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/absence-checklists.md` — when verifying completeness for a scope
+- `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/scope-gaps.md` — when encountering trade boundary ambiguities
 
 **Core principle:** You already know construction — CSI MasterFormat, standard trade scopes, typical spec sections, drawing organization, and building systems. These files provide the systematic checks that prevent you from MISSING things, not the knowledge of what those things are.
 

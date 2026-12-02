@@ -16,7 +16,7 @@ Processes multiple subcontractor bid PDFs for a scope of work and produces an Ex
 
 1. **Complete extraction — zero tolerance on omission.** If a bid contains data that fits ANY field in the schema, extract it. When in doubt, extract it. Extra data can be filtered; missing data cannot be recovered.
 2. **Every page of every bid.** Process ALL pages — do not stop at the first page or summary page. Bids over 10 pages contain detailed breakdowns, alternates, and qualifications that MUST be captured.
-3. **Numeric verification.** After extracting each bid, verify: (a) line item amounts sum to the stated subtotal, (b) subtotal + alternates/adjustments = base bid total. Flag any mismatch as `[MATH ERROR: line items sum to $X, bid states $Y]`.
+3. **Numbers as submitted.** Record every amount exactly as the bid states it. The exporter checks that line items sum to the stated total and that qty × unit price is the extended price, and reports each mismatch on the console and the Flags tab (Step 2); do not check or correct the math by hand.
 4. **Formulas in Excel, not hardcoded values.** Subtotals use SUM formulas. Reconciliation uses difference formulas. The Comparison Summary uses cross-sheet formula references to per-bidder tabs. Never paste calculated values — the engineer must be able to trace every number.
 5. **Preserve original language verbatim.** Line item descriptions, exclusions, qualifications, and notes are extracted exactly as written. No paraphrasing, normalization, or cleanup.
 
@@ -149,10 +149,10 @@ errors: []
 **Excel workbook structure:**
 
 **Tab 1 — Comparison Summary:**
-- Row per key metric: Base Bid, Alternates (each), Bond, Duration
 - Column per bidder
-- Highlight: lowest base bid (green), highest (red)
-- Total row at bottom
+- Submitted Bid Total, Line Item Subtotal and Reconciliation, as formulas on each bidder's tab
+- Bond, insurance, addenda acknowledged, allowances, schedule duration, payment terms, bid date, bid validity, and each alternate
+- No color ranking of the bids: the engineer compares them
 
 **Tab 2 — Per-Bidder Detail Tabs** (one tab per bidder):
 - Company info header
@@ -172,6 +172,9 @@ errors: []
 - Items where one bidder explicitly excludes what others include
 - NOT an attempt to normalize — just a flag: "Bidder A includes 'acoustical caulking', Bidders B and C do not mention it"
 - The engineer decides whether this is a real gap or just different terminology
+
+**Tab 5 — Flags:**
+- Each bid's `flags`, every `[unclear ...]` note, and the exporter's arithmetic checks, as submitted; nothing corrected
 
 ### Step 5: Present Summary to Engineer
 

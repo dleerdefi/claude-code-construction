@@ -21,19 +21,17 @@ Review a submittal the way an experienced Project Engineer does, then hand the P
 
 The procedure is the same for every CSI division. Your knowledge of the trade supplies the checks. `references/review-lens.md` lists what reviews most often skip: package questions, cross-trade handoffs, and code and authority questions.
 
-## Permitted Scripts
+## Allowed Scripts
 
-| Script | Location | Purpose |
-|---|---|---|
-| `find_pages.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/` | Index a large submittal once; find the pages for each element |
-| `check_review.py` | `${CLAUDE_SKILL_DIR}/scripts/` | Write review records; prove the review is complete |
-| `export_submittal_review.py` | `${CLAUDE_SKILL_DIR}/scripts/` | Build the Excel review, suggested disposition and markup items |
-| `annotate_pdf.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/` | Write review clouds and notes onto a copy of the submittal |
-| `rasterize_page.py`, `crop_region.py`, `extract_text_region.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/` | Read submittal and drawing pages |
-| `pdf_text.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/` | Text of a submittal file; of a spec page AgentCM did not read, with `--pages` |
-| `issue_manager.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/` | Log design-team questions as issues for `rfi-drafter` |
-| `write_finding.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/graph/` | A finding in `.construction/skills/submittal-review/findings/` (both modes) |
-| `corrections_append.py` | `${CLAUDE_PLUGIN_ROOT}/scripts/` | AgentCM mode: record a correction of AgentCM's data (`reference/agentcm-mode.md`) |
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/find_pages.py` — index a large submittal once; find the pages for each element
+- `${CLAUDE_SKILL_DIR}/scripts/check_review.py` — write review records; prove the review is complete
+- `${CLAUDE_SKILL_DIR}/scripts/export_submittal_review.py` — build the Excel review, suggested disposition and markup items
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py` — write review clouds and notes onto a copy of the submittal
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py`, `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py`, `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/extract_text_region.py` — read submittal and drawing pages
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — text of a submittal file; of a spec page AgentCM did not read, with `--pages`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log design-team questions as issues for `rfi-drafter`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — a finding in `.construction/skills/submittal-review/findings/` (both modes)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
 
 Run every script through `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python"`. Double-quote every path. Do not write custom scripts or inline Python. Write every file in the review folder with the Write tool, and change one with the Edit tool. Never use a shell loop, heredoc, `echo >` or `sed -i`, even for fifteen elements that look alike. Check the files with `check_review.py --review-dir`, which names a file that is not valid JSON with its line and column, never with Python of your own. `construction-python` is always there: never probe for another Python (`python3 - <<…`, `python --version`), even with an empty program.
 
@@ -230,7 +228,7 @@ Step 1 reads this file on the next review in the project.
 
 ## Rules
 
-- The contract documents govern. Precedence and the RFI and submittal authority rules are in `pe-review`'s `references/pe_review_rules.md`.
+- The contract documents govern. Precedence and the RFI and submittal authority rules are in `${CLAUDE_PLUGIN_ROOT}/skills/pe-review/references/pe_review_rules.md`.
 - Surface conflicts; never resolve them. If the drawings and the spec disagree, that is a design-team finding, not a reason to accept the submittal.
 - No fabricated references. Every sheet, detail, article and code citation comes from a document you read or a finding `code-researcher` recorded.
 - "By others" is not an answer. Name who, or record a scope gap.
