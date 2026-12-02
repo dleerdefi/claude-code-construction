@@ -214,6 +214,8 @@ Before I spend time researching, please confirm:
   • Are there specific code concerns you already have that I should prioritize?
 ```
 
+When the user confirms, set `confirmed: true` in `scope_definition.yaml` (with any changes they asked for).
+
 ---
 
 ## Phase 2 — Project Document Extraction (Pass 1)
@@ -470,7 +472,7 @@ Check for `.construction/skills/code-researcher/` before starting:
 | Files Present | State | Action |
 |---------------|-------|--------|
 | Nothing | Fresh start | Begin Phase 1 |
-| `scope_definition.yaml` only, `confirmed: false` | Scope not yet confirmed | Show the 1c checkpoint again |
+| `scope_definition.yaml` only, `confirmed` false or absent | Scope not yet confirmed | Show the 1c checkpoint again |
 | `scope_definition.yaml` only, `confirmed: true` | Scope confirmed, research not started | Begin Phase 2 |
 | `pass1_summary.yaml` | Project extraction done | Begin Phase 3 |
 | `topics/` partial | Research in progress | Resume from next unresearched topic |

@@ -8,7 +8,7 @@ Element ids are the contract-document reference that identifies the element: `1/
 
 ```yaml
 review_id: 12-35-53-001-R0
-status: intake            # the last step completed, set at the end of each: intake | trace | inventory | checkpoint | review | package | routing | gate | report | complete
+status: intake            # the last step completed, set at the end of each: intake | trace | inventory | checkpoint | review | package | routing | gate | complete
 mode: flat_file           # flat_file | agentcm
 submittal:
   number: "12 35 53-001"

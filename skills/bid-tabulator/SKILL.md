@@ -127,8 +127,11 @@ Process each bid PDF individually. For each bid:
 **State persistence** — write `extraction_state.yaml` after each bid, every run, so an interrupted run resumes:
 ```yaml
 # .construction/skills/bid-tabulator/extraction_state.yaml
-status: in_progress   # complete once the comparison workbook is written (Step 4)
-scope: "Division 09 - Finishes"
+status: in_progress   # Step 6, the last step, sets complete
+scope: "Division 09 - Finishes"   # the bid package
+bid_files: ["Smith_Drywall.pdf", "Jones_Interiors.pdf"]   # this package's bid PDFs, as given in Step 1
+done:                 # each bid finished: its PDF and the file Step 3 wrote in bids/
+  Smith_Drywall.pdf: bids/smith_drywall.json
 total_bids: 12
 processed: 5
 current_bid: "Smith_Drywall.pdf"
@@ -204,9 +207,11 @@ Record the tabulation in `.construction/skills/bid-tabulator/findings/` (both mo
   --data '{"scope": "Division 09", "bidder_count": 12, "low_bid": 450000, "high_bid": 680000}'
 ```
 
+Then set `status: complete` in `extraction_state.yaml`.
+
 ## Resumption
 
-Check for `.construction/skills/bid-tabulator/extraction_state.yaml`. If `status: in_progress`, resume from the next unprocessed bid.
+Check for `.construction/skills/bid-tabulator/extraction_state.yaml`. Resume only when it has `status: in_progress` and its `scope` and `bid_files` are the package and bid PDFs the user gives now. Then a bid is done when `done` lists it and its file in `bids/` exists; process the others. Anything else (another package, `status: complete`, a state file without `bid_files` from an earlier version) starts fresh with a new state file.
 
 ## Gotchas (measured in eval runs)
 

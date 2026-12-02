@@ -54,7 +54,7 @@ routing.json          each trade that must act: what to send, what is needed bac
 prior.json            resubmittals only: what happened to each prior finding
 ```
 
-`state.yaml` carries `status`: the last step completed. Set it at the end of every step, not only at intake and completion: `intake` (1), `trace` (2), `inventory` (3), `checkpoint` (4), `review` (5), `package` (6), `routing` (7), `gate` (8), `report` (9), then `complete`. On restart, read it and resume at the step after the last completed one.
+`state.yaml` carries `status`: the last step completed. Each step sets it as its last action: `intake` (1), `trace` (2), `inventory` (3), `checkpoint` (4), `review` (5), `package` (6), `routing` (7), `gate` (8), then `complete` (9). On restart, read it and resume at the step after the last completed one.
 
 ---
 
@@ -108,6 +108,8 @@ A review fails most often because the right detail was never pulled. Build `trac
 3. **Governing references per element** (`cd_refs`): every sheet, detail, section cut, schedule row and spec article that governs it. Follow every cut drawn on an elevation or plan. Record in `stated` what each one states about the element (sizes, models, ratings, heights, voltages, finishes, supports).
 4. **Changes.** Apply responded RFIs, ASIs and bulletins to the trace, citing them.
 
+Set `status: trace` in `state.yaml`.
+
 ### 3. Inventory the submittal
 
 Map the submittal to the trace in `inventory.json`, both ways.
@@ -125,6 +127,8 @@ Map the submittal to the trace in `inventory.json`, both ways.
 
 A missing element or package item becomes a completeness finding. Keep this pass light; detailed reading happens in Step 5.
 
+Set `status: inventory` in `state.yaml`.
+
 ### 4. Checkpoint
 
 Show the user, in one short message:
@@ -134,6 +138,8 @@ Show the user, in one short message:
 Ask two things: confirm the facility types and jurisdiction, and whether to run `/construction:code-researcher` on those questions. A researched question can be checked. An unresearched one stays open in the report and is never answered from memory.
 
 Write confirmed facility types to `project_context.yaml` (`building.facility_types`) if they were missing. If nobody can answer (unattended run), set `unattended: true`, proceed with the inferred values, leave every question open, and say so at the top of the report.
+
+Set `status: checkpoint` in `state.yaml`.
 
 ### 5. Review
 
@@ -154,6 +160,8 @@ Reviewing an element means four things:
 
 A finding cites both sides: the requirement (sheet, detail, schedule row, spec article, RFI or ASI) and the submittal (file, page, what it shows). Write findings as described in `${CLAUDE_SKILL_DIR}/references/review-writing.md`.
 
+Set `status: review` in `state.yaml`.
+
 ### 6. Package questions, reconciliations and prior comments
 
 Yourself, in the main context:
@@ -162,6 +170,8 @@ Yourself, in the main context:
 3. **Resubmittals:** every prior finding goes into `prior.json` as closed, open or partially closed, with evidence. An unaddressed prior comment is a finding of its own.
 
 Your own findings use batch `90`: `F-90-01`, ...
+
+Set `status: package` in `state.yaml`.
 
 ### 7. Code questions and routing
 
@@ -180,6 +190,8 @@ Never state a code requirement you have not retrieved.
 
 Every coordination finding belongs to a routing row.
 
+Set `status: routing` in `state.yaml`.
+
 ### 8. Gate
 
 ```bash
@@ -197,6 +209,8 @@ It fails when any of these is true:
 - a prior finding is unaccounted for.
 
 Fix every gap and re-run until it passes. Do not report before it passes. If something truly cannot be verified, record it as unverifiable with what is missing; that is part of the review, and it goes in the report.
+
+Set `status: gate` in `state.yaml`.
 
 ### 9. Report
 
