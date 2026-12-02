@@ -92,6 +92,10 @@ Each bar marks where in the project a skill does most of its work, and the tag b
 
 Type `/construction:` in Claude Code to list every skill. Claude starts four on its own when your request matches: construction-guide, code-researcher, pe-review and spec-splitter. The other ten start only when you type them.
 
+### With AgentCM or without
+
+With AgentCM, AgentCM splits and reads the specs, `/construction:project-setup` only reports its orientation, and `/construction:sheet-splitter` and `/construction:spec-splitter` run only for what AgentCM couldn't read. Without AgentCM, each skill does its own work on the project folder.
+
 ## How the skills work together
 
 <picture>
