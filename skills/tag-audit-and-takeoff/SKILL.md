@@ -295,7 +295,8 @@ Run the markup script once per color group per sheet, layering onto the same
 output image (use the previous output as `--base` for the next pass).
 
 ```bash
-# Build items JSON with one entry per detected tag
+# Build items JSON with one entry per detected tag, saved under
+# .construction/skills/tag-audit-and-takeoff/markup/ (never qto/)
 # Then call the shared markup script:
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" \
   "${CLAUDE_SKILL_DIR}/scripts/markup_tags.py" \
@@ -305,6 +306,10 @@ output image (use the previous output as `--base` for the next pass).
   --color "blue" \
   --label-style "numbered"
 ```
+
+Save each items JSON (working data) to
+`.construction/skills/tag-audit-and-takeoff/markup/`, for example
+`markup/{sheet}_{color}_items.json`. `qto/` holds only the QTO JSON (Step 8).
 
 Items JSON format (pixel coordinates):
 ```json
@@ -324,7 +329,8 @@ image's own size, and refuses an item outside the box (exit 2): that tag is on
 another crop. The crops live in AgentCM's
 `.construction/crops/`; write the marked-up PNGs to the project directory.
 
-**If PDF is available**, also create native PDF annotations:
+**If PDF is available**, also create native PDF annotations. Its items JSON
+also goes in `.construction/skills/tag-audit-and-takeoff/markup/`:
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" \
   "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/annotate_pdf.py" \
@@ -459,7 +465,8 @@ Report the export's lines, never your own tally, the caveat in its words, and ea
 
 **Both modes:** Save the QTO JSON (working data) to
 `.construction/skills/tag-audit-and-takeoff/qto/{tag_type}_{timestamp}.json` and the
-marked-up PNGs (deliverables) to the project directory.
+marked-up PNGs (deliverables) to the project directory. `qto/` holds only the QTO
+JSON: the markup and annotation items JSON go in `markup/` (Step 6).
 
 **Excel export** (both modes): Pass that QTO JSON as `{qto_json_path}`
 and invoke the export script to produce a styled multi-sheet workbook:
