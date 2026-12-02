@@ -4,8 +4,10 @@
 The rules are in the skills and in .claude/CLAUDE.md; the evals grade them from the trace afterwards. Prose is
 advice, so this hook refuses a breaking call before it runs and says what to do instead:
 
-- Read on a .pdf: construction PDFs are never read directly (construction-guide). Rasterize the page, read its text
-  with pdf_text.py, or look at a drawing through AgentCM's crop.sh.
+- Read on a .pdf, unless `pages` names one page: construction-guide's reading order goes AgentCM's files and crop.sh,
+  the text layer (pdf_text.py), a rasterized image, and only then the PDF itself, one page at a time, when the toolkit
+  can't rasterize it. The hook can't tell whether rasterizing failed, so it allows any one-page read; the guide and the
+  evals hold the order.
 - A Python file written (Write, Edit, MultiEdit, NotebookEdit, or from the shell), or Python run from inline code
   (python -c, a program fed on stdin): the toolkit's scripts are the only code a skill runs.
 - A write, move or delete under .construction/ outside .construction/skills/, with any tool: that is AgentCM's
@@ -40,8 +42,11 @@ SETUP_SECTION = "## Construction Project Context"
 OFF = "CONSTRUCTION_SKILLS_NO_RULES_HOOK"
 
 LEAD = "Blocked by the construction plugin's project rules: "
-PDF = (LEAD + "construction PDFs are never read directly. Rasterize the page with rasterize_page.py and read the PNG, "
-       "get its text with pdf_text.py, or, with AgentCM, look at a drawing through crop.sh (construction-guide).")
+PDF = (LEAD + "a construction PDF is never read whole. Read it in construction-guide's order: with AgentCM, its files "
+       "and crop.sh; then the page's text with pdf_text.py; then rasterize_page.py and read the PNG. Only if "
+       "rasterize_page.py fails on the page, read that one page here with pages (\"pages\": \"3\") and say so in "
+       "your answer.")
+ONE_PAGE = re.compile(r"^\s*(\d+)(?:\s*-\s*(\d+))?\s*$")
 PY_FILE = (LEAD + "a skill writes no Python file. Run the toolkit's scripts through construction-python and write "
            "JSON or YAML with the Write tool. If the toolkit can't do what the task needs, say so instead.")
 PY_INLINE = (LEAD + "no inline Python (python -c, or a program fed on stdin or through a heredoc). Run the toolkit's "
@@ -89,6 +94,12 @@ def agentcm_area(path, how=""):
     return None
 
 
+def one_page(pages):
+    """True when the Read tool's pages names a single page: "3", or "3-3"."""
+    match = ONE_PAGE.match(str(pages or ""))
+    return bool(match) and (match.group(2) is None or match.group(1) == match.group(2))
+
+
 def is_python_file(path):
     return path.lower().endswith((".py", ".pyw"))
 
@@ -104,7 +115,7 @@ def decide(tool_name, tool_input, cwd):
     from guard import database_calls, python_inline_calls, shell_writes
 
     if tool_name in READ_TOOLS:
-        if str(tool_input.get("file_path") or "").lower().endswith(".pdf"):
+        if str(tool_input.get("file_path") or "").lower().endswith(".pdf") and not one_page(tool_input.get("pages")):
             return PDF
         return None
 

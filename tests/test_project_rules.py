@@ -22,8 +22,26 @@ def bash(command, cwd=PROJECT):
 
 
 class Reads(unittest.TestCase):
-    def test_a_pdf_is_refused(self):
-        self.assertEqual(rules.decide("Read", {"file_path": f"{PROJECT}/01 - Drawings/A-101.PDF"}, PROJECT), rules.PDF)
+    PDF_PATH = f"{PROJECT}/01 - Drawings/A-101.PDF"
+
+    def test_a_whole_pdf_is_refused(self):
+        self.assertEqual(rules.decide("Read", {"file_path": self.PDF_PATH}, PROJECT), rules.PDF)
+
+    def test_a_range_of_pages_is_refused(self):
+        for pages in ("1-5", "2-3", "1,2", "", "all"):
+            with self.subTest(pages=pages):
+                self.assertEqual(rules.decide("Read", {"file_path": self.PDF_PATH, "pages": pages}, PROJECT), rules.PDF)
+
+    def test_one_page_is_the_last_step_and_allowed(self):
+        # construction-guide's step 4: one page, only when rasterize_page.py fails; the hook can't see that, so it allows it
+        for pages in ("3", " 3 ", "3-3", 3):
+            with self.subTest(pages=pages):
+                self.assertIsNone(rules.decide("Read", {"file_path": self.PDF_PATH, "pages": pages}, PROJECT))
+
+    def test_the_refusal_gives_the_order(self):
+        for step in ("crop.sh", "pdf_text.py", "rasterize_page.py", '"pages": "3"'):
+            with self.subTest(step=step):
+                self.assertIn(step, rules.PDF)
 
     def test_other_files_are_read(self):
         for path in (".construction/INDEX.md", ".construction/skills/sheet-splitter/pages/p1.png", "notes.pdf.txt"):
@@ -174,6 +192,12 @@ class TheHook(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, ".construction"))
             done = self.run_hook(self.event(d, "Bash", command="ls .construction"), d)
+            self.assertEqual((done.returncode, done.stdout), (0, ""))
+
+    def test_one_page_of_a_pdf_is_let_through(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, ".construction"))
+            done = self.run_hook(self.event(d, file_path=os.path.join(d, "set.pdf"), pages="7"), d)
             self.assertEqual((done.returncode, done.stdout), (0, ""))
 
     def test_bad_input_lets_the_call_through(self):

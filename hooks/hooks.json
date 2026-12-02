@@ -1,5 +1,5 @@
 {
-  "description": "Construction project rules: in a construction project, refuses reading a PDF directly, Python files and inline Python, writes under .construction/ outside skills/, and queries of AgentCM's database. See scripts/hooks/project_rules.py.",
+  "description": "Construction project rules: in a construction project, refuses reading a PDF directly other than one page at a time, Python files and inline Python, writes under .construction/ outside skills/, and queries of AgentCM's database. See scripts/hooks/project_rules.py.",
   "hooks": {
     "PreToolUse": [
       {
