@@ -424,3 +424,108 @@ def database_queries(tool_uses: list[dict], guard_log: list[dict]) -> list[str]:
         note = " (refused by the guard)" if json.dumps(e.get("input"), sort_keys=True, default=str) in refused else ""
         found += [c[:200] + note for c in database_calls(str((e.get("input") or {}).get("command", "")))]
     return found
+
+
+# --- inline Python ---------------------------------------------------------------------------------
+# The skills run the toolkit's scripts and write no Python of their own (.claude/CLAUDE.md): no `python -c`, no
+# program fed on stdin (`python - <<EOF`, `... | python`, `python <<< ...`). The evals grade it from the trace
+# (no-inline-python.md); the plugin's PreToolUse hook refuses it before it runs.
+_PYTHON = re.compile(r"^(?:python(?:\d+(?:\.\d+)*)?w?|py|construction-python)(?:\.exe)?$", re.IGNORECASE)
+_INPUT_REDIRECT = re.compile(r"(?<![<>])\d?(?:<<<|<(?![<>(]))\s*(\"[^\"]*\"|'[^']*'|[^\s;&|<>()]+)")
+_PY_VALUE_OPTIONS = ("-W", "-X", "--check-hash-based-pycs")
+
+
+def _python_program(args: list[str]) -> str:
+    """Where a Python command line takes its program from: "inline" (-c, `-`, or no script, so stdin), "module" (-m),
+    "file" (a script) or "none" (--version, --help)."""
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "-":
+            return "inline"
+        if a in ("--version", "--help", "--help-env", "--help-xoptions", "--help-all"):
+            return "none"
+        if a in _PY_VALUE_OPTIONS:
+            i += 2
+            continue
+        if a.startswith("--"):
+            i += 1
+            continue
+        if a.startswith("-") and re.match(r"^-\d", a):  # the py launcher's version, -3 or -3.12
+            i += 1
+            continue
+        if a.startswith("-"):
+            for n, letter in enumerate(a[1:]):  # -Bc "code" is -B -c "code"
+                if letter == "c":
+                    return "inline"
+                if letter == "m":
+                    return "module"
+                if letter in "hV?":
+                    return "none"
+                if letter in "WX":
+                    if n == len(a) - 2:  # -W ignore: the value is the next word
+                        i += 1
+                    break
+            i += 1
+            continue
+        return "file"
+    return "inline"
+
+
+def _runs_inline_python(words: list[str], variables: dict[str, str]) -> bool:
+    """Whether a simple command's words run Python from inline code: in command position, behind a wrapper, or inside a
+    bash -c or powershell -Command string. A command held in a variable counts when its value, or its name if the
+    command never set it, says Python ("$PY" -c ...)."""
+    while words:
+        if _ASSIGNMENT.match(words[0]):
+            words = words[1:]
+            continue
+        first = words[0]
+        if _VAR.search(first):
+            value = _expand(first, variables)
+            first = value if value is not None else ("python" if re.search(r"py", first, re.IGNORECASE) else first)
+        cmd = os.path.basename(first.replace("\\", "/")).lower()
+        args = words[1:]
+        if _PYTHON.match(cmd):
+            return _python_program(args) == "inline"
+        if cmd in _POWERSHELL:
+            for i, a in enumerate(args):
+                if a.lower() in ("-command", "-c") and i + 1 < len(args):
+                    return bool(python_inline_calls(" ".join(args[i + 1:])))
+            return False
+        if cmd in _WRAPPERS or cmd == "timeout":
+            if cmd in ("sh", "bash", "dash", "zsh") and "-c" in args and args.index("-c") + 1 < len(args):
+                return bool(python_inline_calls(args[args.index("-c") + 1]))
+            while args and args[0].startswith("-"):
+                args = args[1:]
+            if cmd == "timeout" and args:
+                args = args[1:]  # the duration
+            words = args
+            continue
+        return False
+    return False
+
+
+def python_inline_calls(command: str) -> list[str]:
+    """The simple commands in a shell command that run Python from inline code: `python -c`, `python -` or a python
+    with no script, which reads its program from stdin (a heredoc, a here-string, a pipe or `<`), also inside $(...),
+    backticks, bash -c and powershell -Command. A script, -m, --version and a mention of python (grep, echo) are not.
+    Variables the command sets (PY=...; "$PY" -c ...) are followed."""
+    found = []
+    variables: dict[str, str] = {}
+    for seg, mask in _segments(_HEREDOC.sub(" ", command)):
+        bare = seg
+        redirects = list(_REDIRECT.finditer(mask)) + list(_INPUT_REDIRECT.finditer(mask))
+        for m in sorted(redirects, key=lambda m: m.start(), reverse=True):
+            bare = bare[:m.start()] + " " + bare[m.end():]
+        words = _words(bare.strip())
+        for w in words[1:] if words[:1] == ["export"] else words:
+            if not _ASSIGNMENT.match(w):
+                break
+            name, value = _ASSIGNMENT.match(w).groups()
+            expanded = _expand(_unquote(value), variables)
+            if expanded is not None:
+                variables[name] = expanded
+        if _runs_inline_python(words, variables) or any(python_inline_calls(s) for s in _substitutions(seg)):
+            found.append(seg.strip())
+    return found

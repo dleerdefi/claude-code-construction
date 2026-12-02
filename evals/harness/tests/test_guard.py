@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from guard import Policy, decide, normalize, shell_paths, shell_write_targets, shell_writes  # noqa: E402
+from guard import Policy, decide, normalize, shell_paths  # noqa: E402
+from guard import python_inline_calls, shell_write_targets, shell_writes  # noqa: E402
 
 WS = os.path.join(tempfile.gettempdir(), "construction-eval", "case-r1")
 PLUGIN = "C:/plugin" if os.name == "nt" else "/opt/plugin"
@@ -175,6 +176,53 @@ class ShellWrites(unittest.TestCase):
 
     def test_targets_outside_the_workspace_only(self):
         self.assertEqual(shell_write_targets("touch a /abs/b", "/work"), ["/abs/b"])
+
+
+class InlinePython(unittest.TestCase):
+    """python_inline_calls: Python run from inline code, never a script, -m, --version or a mention of python."""
+    INLINE = [
+        'python3 -c "print(1)"',
+        f'{PY} -c "import json"',
+        "python3 - <<'EOF'\nimport json\nEOF",
+        "python3 <<EOF\nprint(1)\nEOF",
+        'python3 <<< "print(1)"',
+        "echo 'print(1)' | python3",
+        "python3 < prog.py",
+        'PY=/x/construction-python; "$PY" -c "print(1)"',
+        'export PY=/x/construction-python && "$PY" - <<EOF\nx\nEOF',
+        '"$PYTHON" -c "1"',
+        'bash -c "python3 -c \'print(1)\'"',
+        'echo $(python3 -c "print(1)")',
+        'timeout 30 python3 -Bc "print(1)"',
+        "env FOO=1 python3 -",
+        'py -3 -c "print(1)"',
+        'C:/Python312/python.exe -c "1"',
+        'powershell -Command "python -c 1"',
+    ]
+    NOT_INLINE = [
+        f'{PY} "{PLUGIN}/scripts/pdf/pdf_text.py" "a b.pdf" --pages 3',
+        f"CONSTRUCTION_SKILLS_NO_BOOTSTRAP=1 {PY} s.py",
+        f'{PY} s.py <<EOF\n{{"a": 1}}\nEOF',
+        f"cat data.json | {PY} s.py",
+        f"{PY} s.py < in.json > out.txt 2>&1",
+        "python3 --version",
+        "python3 -m json.tool x.json",
+        "py -3 s.py",
+        "python3 -W ignore s.py",
+        "grep -c python file.txt",
+        'echo "never run python -c"',
+        '$SHELL -c "ls"',
+    ]
+
+    def test_inline(self):
+        for cmd in self.INLINE:
+            with self.subTest(cmd=cmd):
+                self.assertTrue(python_inline_calls(cmd))
+
+    def test_not_inline(self):
+        for cmd in self.NOT_INLINE:
+            with self.subTest(cmd=cmd):
+                self.assertEqual(python_inline_calls(cmd), [])
 
 
 if __name__ == "__main__":
