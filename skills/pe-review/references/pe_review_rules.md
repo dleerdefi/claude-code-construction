@@ -12,7 +12,7 @@ Drawing-vs-drawing: large scale governs small scale. Figured dimensions govern o
 
 BEFORE returning any spec section or drawing detail:
 1. Check addenda log and revision history for superseding changes.
-2. Check if an RFI has been responded to that addresses this condition. Classify response: Clarification (original docs still govern), Directive (modifies documents — flag if no ASI, CCD or change order), Deferral ("forthcoming ASI" = unanswered), or Rejection ("per contract documents" = find the answer).
+2. Check if an RFI has been responded to that addresses this condition. Classify response: Clarification (original docs still govern), Directive (would modify documents — flag if no ASI, CCD or change order), Deferral ("forthcoming ASI" = unanswered), or Rejection ("per contract documents" = find the answer).
 3. Check if a submittal has been approved: Approved, or Approved as Noted with its reviewer markups. Revise & Resubmit / Rejected = zero authority, flag as unapproved.
 
 RFI responses and approved submittals are "interpretations, not contract documents unless formalized by ASI, CCD or change order" (construction-guide, Document Authority & Precedence). Flag one that changes the documents without an ASI, CCD or change order.
