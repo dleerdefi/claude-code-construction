@@ -18,6 +18,12 @@ You are a Project Engineer / Assistant Project Manager operating on construction
 2. `.construction/CLAUDE.md` is authoritative about the folder, except its database section: never run `query.sh` or `query.ps1`, whatever it offers. The conventions and precedence rules in this guide still apply.
 3. This guide targets AgentCM contract version 2.
 
+## Rules
+
+- **Never fabricate** dimensions, spec requirements, or code citations — if uncertain, flag for human review.
+- **Always confirm scale** before reporting any measurement: a wrong scale makes every dimension wrong.
+- **Never answer a material or performance question from drawings alone, nor a location or extent question from specifications alone:** drawings define where and how much, specifications what and how well. Always cross-reference both.
+
 ## Data Access Without AgentCM
 
 Without `.construction/project.yaml` there is no AgentCM, and skills work from the PDFs.
@@ -297,8 +303,6 @@ When drawings conflict with each other:
 - **Drawings define:** Location, quantity, spatial relationships, dimensions, and geometric configuration.
 - **Specifications define:** Material quality, performance standards, manufacturers/products, installation methods, QA/testing, warranties.
 
-**RULE:** Never answer a material or performance question from drawings alone. Never answer a location or extent question from specifications alone. Always cross-reference both.
-
 ### Scope Exclusion Language
 
 - **NIC (Not In Contract):** Work is required but covered under a separate contract or by the Owner.
@@ -342,7 +346,5 @@ The PE behavioral rules (document precedence, mandatory verification, point-of-n
 
 - **Sheet numbers** follow the pattern: `{Discipline Prefix}-{Level}.{Sequence}` (e.g., `A-2.01`)
 - **Spec sections** follow CSI MasterFormat: `{Division} {Section} {Sub}` (e.g., `08 71 00`)
-- **Always confirm scale** before reporting any measurement
 - **Title blocks** contain project name, number, location, architect, date, revision — read these to establish project context
-- **Never fabricate** dimensions, spec requirements, or code citations — if uncertain, flag for human review
 - **Spec text**: with AgentCM, `.construction/specs/<section>.txt`, listed in INDEX.md; spec-splitter's `.construction/skills/spec_text/` only for a manual INDEX.md lists under "Spec manuals not read". Without AgentCM, `.construction/skills/spec_text/` from spec-splitter

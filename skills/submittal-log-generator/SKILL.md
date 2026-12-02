@@ -22,14 +22,18 @@ This skill uses a three-tier approach:
 - **GUIDED** (decision tree, Claude picks the branch): Confidence scoring, output location discovery. Follow the decision logic; adapt thresholds to what you observe.
 - **FLEXIBLE** (domain knowledge, Claude thinks): Identifying what is actually a submittal item, distinguishing submittals from boilerplate, resolving ambiguity, handling non-standard spec formats. Use your understanding of construction documents and the domain knowledge below.
 
-## Allowed Scripts
+## Rules
+
+- **Never write a script:** do not create, generate, or write any `.py`, `.sh`, or other script files. All data assembly is Claude writing JSON directly.
+- **Never silently discard something that might be a real submittal:** a PE reviews a flagged item in 10 seconds; a missed submittal costs far more. When in doubt, include it and flag it.
+- **Never overwrite an existing submittal log:** the export script's `safe_output_path()` appends `_v2`, `_v3`, etc. automatically.
+
+### Allowed scripts
 
 Only execute these scripts during this skill:
 - `${CLAUDE_SKILL_DIR}/scripts/export_submittal_log.py` — Excel output from assembled JSON (Step 4)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — a finding in `.construction/skills/submittal-log-generator/findings/` (Step 5)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log a submittal requirement with no matching spec product to the Issue Registry (command and severity mapping in construction-guide)
-
-Do not create, generate, or write any `.py`, `.sh`, or other script files. All data assembly is Claude writing JSON directly.
 
 ## Current Submittal State
 !`cat .construction/skills/submittal-log-generator/submittal_extraction_state.yaml 2>/dev/null || echo "No prior extraction — starting fresh"`
@@ -226,10 +230,7 @@ requirements from procedural boilerplate.
 
 **THE CRITICAL RULE: When in doubt, INCLUDE the item and FLAG it.**
 
-Never silently discard something that might be a real submittal. The cost
-of a PE reviewing a flagged item for 10 seconds is infinitely lower than
-the cost of missing a submittal entirely. Use the confidence/flagging
-system described below.
+Use the confidence/flagging system described below (and the Rules above).
 
 ### Step 2: Confidence Scoring & Flagging — GUIDED
 
@@ -354,7 +355,7 @@ This JSON file is the data contract between Claude's intelligence and the rigid 
 **Assembly rules:**
 - Write `submittal_extraction_items.json` yourself — you have the schema above, write the JSON directly.
 - If you parallelized via batch files, merge them with `jq` (see Per-Section Processing Pattern) — do not write a Python script to merge.
-- Run only the scripts in Allowed Scripts (above).
+- Run only the scripts in Rules (above).
 
 ### Step 4: Excel Output — RIGID
 
@@ -468,10 +469,7 @@ The engineer makes the final decision on what to keep or remove.
 - Does not create a transmittal or submission package
 - Does not validate submittals against 01 33 00 requirements
 - Does not replace PE review — the flagging system is designed to SUPPORT human review, not eliminate it
-- Does not require custom scripts — all data assembly is Claude writing JSON directly; the scripts it runs are in Allowed Scripts (above)
-
-## File Safety
-Never overwrite an existing submittal log. The export script uses `safe_output_path()` which appends `_v2`, `_v3`, etc. automatically.
+- Does not require custom scripts: Rules (above) lists the scripts it runs, and all data assembly is Claude writing JSON directly
 
 ---
 

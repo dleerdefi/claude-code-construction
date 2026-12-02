@@ -39,6 +39,21 @@ spent only on things that may actually be missing.
 
 ---
 
+## Rules
+
+- **Gate, 1c:** do not begin Phase 2 until the user responds to the scope checkpoint.
+- **Gates, 3c and 4c:** show the interim findings, then the gaps, and wait for the user before going on; the report is written only after 4c.
+- **Never overwrite an existing gap report:** version output files (`_v2`, `_v3`) if a prior version exists at the target path.
+
+### Allowed scripts
+
+- `${CLAUDE_PLUGIN_ROOT}/bin/construction-python`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — flat-file mode: spec section and sheet text, with a TEXT/VISION verdict per page (Phase 2a). In AgentCM mode, only on a read manual's pages in no section (`--pages`), never on a section's pages or a drawing
+- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` and `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` — flat-file mode: page images for vision, into `.construction/skills/code-researcher/pages/` (Phase 2a). In AgentCM mode, only a read manual's page in no section; drawings go through `crop.sh`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py`
+- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
+- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log a code gap the design team must answer to the Issue Registry (command and severity mapping in construction-guide)
+
 ## Framing Rule (Non-Negotiable)
 
 Every finding is framed as:
@@ -196,8 +211,6 @@ Before I spend time researching, please confirm:
   • Should I add or remove any research topics?
   • Are there specific code concerns you already have that I should prioritize?
 ```
-
-**Do not begin Phase 2 until the user responds.**
 
 ---
 
@@ -468,17 +481,3 @@ Check for `.construction/skills/code-researcher/` before starting:
 
 PE discipline guidance for jurisdiction research, scope boundaries, regulatory overlays, and confidence levels:
 → `${CLAUDE_SKILL_DIR}/references/discipline_notes.md`
-
-## File Safety
-Never overwrite an existing gap report. Version output files (`_v2`, `_v3`) if a prior version exists at the target path.
-
----
-
-## Allowed Scripts
-
-- `${CLAUDE_PLUGIN_ROOT}/bin/construction-python`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py` — flat-file mode: spec section and sheet text, with a TEXT/VISION verdict per page (Phase 2a). In AgentCM mode, only on a read manual's pages in no section (`--pages`), never on a section's pages or a drawing
-- `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` and `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` — flat-file mode: page images for vision, into `.construction/skills/code-researcher/pages/` (Phase 2a). In AgentCM mode, only a read manual's page in no section; drawings go through `crop.sh`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py`
-- `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log a code gap the design team must answer to the Issue Registry (command and severity mapping in construction-guide)
