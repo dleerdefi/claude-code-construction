@@ -94,7 +94,7 @@ Type `/construction:` in Claude Code to list every skill. Claude starts four on 
 
 ### With AgentCM or without
 
-With AgentCM, AgentCM splits and reads the specs, `/construction:project-setup` only reports its orientation, and `/construction:sheet-splitter` and `/construction:spec-splitter` run only for what AgentCM couldn't read. Without AgentCM, each skill does its own work on the project folder.
+With AgentCM, AgentCM splits the drawing sets (Split & Rename) and reads the spec manuals' text, and `/construction:project-setup` only reports its orientation. `/construction:sheet-splitter` splits nothing and points you to Split & Rename. `/construction:spec-splitter` splits and extracts only the manuals AgentCM couldn't read, and builds section PDFs of a manual AgentCM has read only when you ask for them. Without AgentCM, each skill does its own work on the project folder.
 
 ## How the skills work together
 
