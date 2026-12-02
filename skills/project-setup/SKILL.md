@@ -52,7 +52,7 @@ Continue to Step 2.
 
 ### Step 2: Inventory and Classify Files
 
-Scan the project directory. No vision calls — use filename and folder pattern matching only.
+Scan the project directory, skipping `.claude/` and `.construction/` wherever they are: a per-project clone of the plugin keeps its own sample PDFs under `.claude/`, and `.construction/` holds working data, not the project's documents (the index checks below still look in `.construction/skills/`). No vision calls — use filename and folder pattern matching only.
 
 **Classification rules:**
 

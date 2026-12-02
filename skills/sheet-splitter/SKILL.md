@@ -52,7 +52,7 @@ If already split, report the count and skip.
 
 ### Step 2: Find ALL Drawing PDFs
 
-Search the project directory for ALL PDFs that are drawings. Many projects have multiple drawing PDFs:
+Search the project directory for ALL PDFs that are drawings, skipping `.claude/` and `.construction/` wherever they are: a per-project clone of the plugin keeps its own sample drawing sets under `.claude/`, and `.construction/` holds working data, not the project's documents. Many projects have multiple drawing PDFs:
 - **Multi-part sets**: Part1.pdf, Part2.pdf, Part3.pdf (split by file size)
 - **Discipline sets**: Architectural.pdf, Civil.pdf, Electrical.pdf, Mechanical.pdf
 - **Single combined**: one large PDF with all sheets
