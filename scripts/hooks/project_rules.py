@@ -210,6 +210,10 @@ def decide(tool_name, tool_input, cwd):
         command = str(tool_input.get("command") or "")
         if not command.strip():
             return None
+        if tool_name == "PowerShell":
+            # The guard's parser reads a POSIX shell, where a backslash escapes. PowerShell escapes with the backtick,
+            # and a backslash there is a path separator, so it is read as one: `.construction\skills\x` stays a path.
+            command = command.replace("\\", "/")
         if database_calls(command, DATABASE_COMMANDS | OTHER_DATABASE_CLIENTS):
             return DATABASE
         if python_inline_calls(command):

@@ -213,6 +213,29 @@ class PowerShellWrites(unittest.TestCase):
             with self.subTest(cmd=cmd):
                 self.assertIsNone(pwsh(cmd))
 
+    def test_backslash_paths_under_skills_are_allowed(self):
+        # PowerShell's escape is the backtick: a backslash is a path separator, so these write under skills\.
+        for cmd in ("construction-python scripts\\pdf\\rasterize_page.py a.pdf 1 --output .construction\\skills\\x\\p.png",
+                    "echo x > .construction\\skills\\x\\b.txt",
+                    "construction-python x.py --output .construction\\skills\\x\\p.png"):
+            with self.subTest(cmd=cmd):
+                self.assertIsNone(pwsh(cmd))
+        self.assertIsNone(rules.decide(
+            "PowerShell", {"command": r"construction-python x.py --output .construction\skills\x\p.png"}, "C:/proj"))
+
+    def test_backslash_paths_outside_skills_are_refused(self):
+        for cmd in ("echo x > .construction\\tags.tsv",
+                    "construction-python x.py --output .construction\\crops\\p.png",
+                    "Copy-Item a.png .construction\\index\\"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(pwsh(cmd), rules.AGENTCM_DATA)
+
+    def test_backslash_query_scripts_are_refused(self):
+        for cmd in ("& .construction\\query.ps1 'select 1'", ".\\.construction\\query.ps1",
+                    "powershell -File .construction\\query.ps1", "& C:\\Jobs\\MS\\.construction\\query.ps1 'select 1'"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(pwsh(cmd), rules.DATABASE)
+
     def test_bash_does_not_read_powershell_aliases(self):
         # In Git Bash a backslash escapes: this removes `.constructiontags.tsv`, not AgentCM's file.
         self.assertIsNone(bash("rm .construction\\tags.tsv"))
