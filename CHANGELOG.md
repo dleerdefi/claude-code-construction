@@ -4,7 +4,7 @@ What each release changes for the people using the skills. Releases before 0.6.1
 
 ## Unreleased
 
-- **A hook holds the skills' hard rules.** In a construction project, a PreToolUse hook refuses reading a PDF directly, writing a Python file or running inline Python, writing, moving or deleting anything under `.construction/` outside `.construction/skills/` (and `corrections.tsv` other than through `corrections_append.py`), and querying AgentCM's database. Until now these were rules in the skills that the evals graded afterwards; inline Python showed up in every schedule-extractor and rfi-drafter run on 2026-10-13. The hook uses the eval guard's shell parsing (`evals/harness/guard.py`), does nothing in other folders, lets the call through if it fails, and turns off with `CONSTRUCTION_SKILLS_NO_RULES_HOOK=1` (docs/TROUBLESHOOTING.md).
+- **A hook holds three of the skills' rules.** In a construction project, a PreToolUse hook refuses exactly three things: running inline Python (`python -c`, a program fed on stdin, also through `uv run`), writing, moving or deleting anything under `.construction/` outside `.construction/skills/` (shell commands and PowerShell cmdlets included), and running a database client (AgentCM's `query.sh` and `query.ps1`, `psql`, `pg_dump`, `pg_restore`, `mysql`, `sqlite3`, `mongosh`, `mongo`). Everything else is allowed. Until now these were rules in the skills that the evals graded afterwards; inline Python showed up in every schedule-extractor and rfi-drafter run on 2026-10-13. The hook uses the eval guard's shell parsing (`evals/harness/guard.py`), does nothing in other folders, lets the call through if it fails, and turns off with `CONSTRUCTION_SKILLS_NO_RULES_HOOK=1` (docs/TROUBLESHOOTING.md).
 
 ## 0.6.1 (2026-11-27)
 

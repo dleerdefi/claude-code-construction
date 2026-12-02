@@ -143,6 +143,7 @@ The project has been processed through AgentCM, which writes `.construction/proj
 - **Working data** — extraction state, intermediate JSON, spec section text, the issue registry — goes in `.construction/skills/` (shared: `spec_text/`, `issues/`, `project_context.yaml`; per skill: `.construction/skills/<skill>/`).
 - **Findings** go in `.construction/skills/<skill>/findings/` (via `write_finding.py --skill <skill>`), in both modes.
 - **AgentCM's data** changes only through its write endpoints (the API), and only in AgentCM mode. Every file in `.construction/` outside `.construction/skills/` is AgentCM's: read it, never write it.
+- **A rule that must always hold becomes a hook or a script**, not only prose in a skill. The first case is the plugin's PreToolUse hook (`hooks/hooks.json`, `scripts/hooks/project_rules.py`): in a construction project it blocks inline Python, writes under `.construction/` outside `.construction/skills/`, and database clients, and nothing else.
 
 ### 2.2 — Layer 1: The Global Project Document Store
 

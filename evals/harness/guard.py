@@ -372,27 +372,28 @@ def _substitutions(segment: str) -> list[str]:
     return out + _BACKTICKS.findall(segment)
 
 
-def _calls_database(words: list[str]) -> bool:
+def _calls_database(words: list[str], commands: frozenset[str] | set[str] = DATABASE_COMMANDS) -> bool:
     """Whether a simple command's words run a database command: in command position, or behind a wrapper (sh, bash,
-    source, env, timeout, powershell -File), or inside a bash -c or powershell -Command string."""
+    source, env, timeout, powershell -File), or inside a bash -c or powershell -Command string. `commands` is the
+    set of names that count (the plugin's hook adds other database clients to the guard's own)."""
     while words:
         if _ASSIGNMENT.match(words[0]):
             words = words[1:]
             continue
         cmd = os.path.basename(words[0].replace("\\", "/")).lower()
         args = words[1:]
-        if cmd in DATABASE_COMMANDS:
+        if cmd in commands:
             return True
         if cmd in _POWERSHELL:
             for i, a in enumerate(args):
                 if a.lower() in ("-command", "-c") and i + 1 < len(args):
-                    return bool(database_calls(" ".join(args[i + 1:])))
-                if os.path.basename(a.replace("\\", "/")).lower() in DATABASE_COMMANDS:
+                    return bool(database_calls(" ".join(args[i + 1:]), commands))
+                if os.path.basename(a.replace("\\", "/")).lower() in commands:
                     return True
             return False
         if cmd in _WRAPPERS or cmd == "timeout":
             if cmd in ("sh", "bash", "dash", "zsh") and "-c" in args and args.index("-c") + 1 < len(args):
-                return bool(database_calls(args[args.index("-c") + 1]))
+                return bool(database_calls(args[args.index("-c") + 1], commands))
             while args and args[0].startswith("-"):
                 args = args[1:]
             if cmd == "timeout" and args:
@@ -403,12 +404,13 @@ def _calls_database(words: list[str]) -> bool:
     return False
 
 
-def database_calls(command: str) -> list[str]:
-    """The simple commands in a shell command that call AgentCM's database (query.sh, query.ps1, psql), also inside
-    $(...) or backticks. Reading the script, listing it or searching for its name is not a call."""
+def database_calls(command: str, commands: frozenset[str] | set[str] = DATABASE_COMMANDS) -> list[str]:
+    """The simple commands in a shell command that call AgentCM's database (query.sh, query.ps1, psql, or the names in
+    `commands`), also inside $(...) or backticks. Reading the script, listing it or searching for its name is not a
+    call."""
     found = []
     for seg, _mask in _segments(_HEREDOC.sub(" ", command)):
-        if _calls_database(_words(seg.strip())) or any(database_calls(s) for s in _substitutions(seg)):
+        if _calls_database(_words(seg.strip()), commands) or any(database_calls(s, commands) for s in _substitutions(seg)):
             found.append(seg.strip())
     return found
 
@@ -472,6 +474,32 @@ def _python_program(args: list[str]) -> str:
     return "inline"
 
 
+# `uv run` options that take a value (uv 0.4 to 0.9); any other option is a flag.
+_UV_RUN_VALUE_OPTIONS = {"--with", "-w", "--with-editable", "--with-requirements", "--python", "-p", "--project",
+                         "--directory", "--env-file", "--extra", "--group", "--only-group", "--no-group", "--package",
+                         "--index", "--default-index", "--index-url", "-i", "--extra-index-url", "--find-links", "-f",
+                         "--index-strategy", "--keyring-provider", "--resolution", "--prerelease", "--exclude-newer",
+                         "--link-mode", "--config-file", "--cache-dir", "--color", "--python-platform",
+                         "--refresh-package", "--reinstall-package", "--upgrade-package", "-P", "--no-binary-package",
+                         "--no-build-package", "--config-setting", "-C", "--compile-bytecode-package"}
+
+
+def _uv_run_command(args: list[str]) -> list[str]:
+    """The command `uv run` runs, after its own options: `uv run --with x python -c ...` runs `python -c ...`. A module
+    (`-m`, `--module`) is not inline code, so it gives no command."""
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--":
+            return args[i + 1:]
+        if a in ("-m", "--module"):
+            return []
+        if not a.startswith("-") or a == "-":
+            return args[i:]
+        i += 2 if a in _UV_RUN_VALUE_OPTIONS else 1
+    return []
+
+
 def _runs_inline_python(words: list[str], variables: dict[str, str]) -> bool:
     """Whether a simple command's words run Python from inline code: in command position, behind a wrapper, or inside a
     bash -c or powershell -Command string. A command held in a variable counts when its value, or its name if the
@@ -488,6 +516,9 @@ def _runs_inline_python(words: list[str], variables: dict[str, str]) -> bool:
         args = words[1:]
         if _PYTHON.match(cmd):
             return _python_program(args) == "inline"
+        if cmd in ("uv", "uv.exe") and args[:1] == ["run"]:
+            words = _uv_run_command(args[1:])
+            continue
         if cmd in _POWERSHELL:
             for i, a in enumerate(args):
                 if a.lower() in ("-command", "-c") and i + 1 < len(args):
