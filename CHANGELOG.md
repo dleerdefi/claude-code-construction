@@ -2,7 +2,7 @@
 
 What each release changes for the people using the skills. Releases before 0.6.1 are described by their tags (`v0.5.1`, `v0.6.0`) and their pull requests.
 
-## Unreleased
+## 0.6.2 (2026-12-02)
 
 - **Skill text that holds together (0.6.2's review gaps 2, 3, 4 and 9).**
   - Every path a skill names resolves, and each skill has one `Allowed scripts` list that covers what it runs; `dev/gate` checks both (`dev/check_skill_text.py`). Text that contradicted a script now follows it: bid-tabulator's math check and workbook tabs, sheet-splitter's index, spec-splitter's overwrite, rfi-drafter's template reading.
