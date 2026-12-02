@@ -2,9 +2,11 @@
 
 Run these checks after installing or updating the plugin, on Windows (in Git Bash), macOS or Linux. Steps 1–3 take a minute. Step 4 runs real skills on real documents.
 
-Below, `PLUGIN` is where the plugin lives:
-- a clone: `~/.claude/skills/construction` (or your project's `.claude/skills/construction`)
-- a marketplace install: the path `claude plugin list` shows for `construction@construction-skills`
+Below, `PLUGIN` is where the plugin lives. Set it once in the terminal you run the steps in:
+- a clone: `PLUGIN=~/.claude/skills/construction` (or `PLUGIN="$PWD/.claude/skills/construction"` from the project folder of a per-project clone)
+- a marketplace install: run `claude plugin list --json` and copy the `installPath` of `construction@construction-skills`, then `PLUGIN='<that path>'`. Keep the single quotes: on Windows the path has backslashes, and Git Bash reads it as written inside them.
+
+Check it with `ls "$PLUGIN/.claude-plugin/plugin.json"`: it should print the path, not "No such file".
 
 ## 1. Claude Code sees the plugin
 
