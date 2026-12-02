@@ -8,12 +8,10 @@ The real-document evals use the plans and specifications for **Sanibel Fire and 
 
 Download them from the owner's Google Drive folders, which anyone with the link can view:
 
-- `01 - Plans` holds the four drawing sets: https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t
-- `02 - Specifications` holds both project manual volumes: https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj
+- `01 - Plans` holds the four drawing sets: https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t. They go in the repository's `01 - Drawings/` folder.
+- `02 - Specifications` holds both project manual volumes: https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj. They go in the repository's `02 - Specifications/` folder.
 
-You need the four drawing PDFs and the two specification volumes in the table below; if you can't find one, open an issue. This repository doesn't host copies. The original source is the Sanibel Fire and Rescue District, which posted the bid documents with its Invitation to Bid 24-001: https://sfrd.specialdistrict.org/itb-24-001. That page may no longer list them.
-
-**The district's procurement page now lists Station 171's bid set (files named `SFRD #171_...`), a different building:** those files are not the test set.
+You need the four drawing PDFs and the two specification volumes in the table below; if you can't find one, open an issue. This repository doesn't host copies.
 
 | Document | File | Contents | Size |
 |----------|------|----------|------|
