@@ -24,7 +24,7 @@ This skill uses a three-tier approach:
 
 ## Rules
 
-- **Never write a script:** do not create, generate, or write any `.py`, `.sh`, or other script files. All data assembly is Claude writing JSON directly.
+- **Never write a script:** do not create, generate, or write any `.py`, `.sh`, or other script files. Claude writes every item as JSON; `merge_submittal_batches.py` only joins the section files into the items file.
 - **Never silently discard something that might be a real submittal:** a PE reviews a flagged item in 10 seconds; a missed submittal costs far more. When in doubt, include it and flag it.
 - **Never overwrite an existing submittal log:** the export script's `safe_output_path()` appends `_v2`, `_v3`, etc. automatically.
 
@@ -32,7 +32,7 @@ This skill uses a three-tier approach:
 
 Only execute these scripts during this skill:
 - `${CLAUDE_SKILL_DIR}/scripts/export_submittal_log.py` — Excel output from assembled JSON (Step 4)
-- `${CLAUDE_SKILL_DIR}/scripts/merge_submittal_batches.py` — merge the subagents' batch files into the items file (Per-Section Processing Pattern, Resumption)
+- `${CLAUDE_SKILL_DIR}/scripts/merge_submittal_batches.py` — join a run's section files into its items file (Per-Section Processing Pattern, Resumption)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/graph/write_finding.py` — a finding in `.construction/skills/submittal-log-generator/findings/` (Step 5)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — log a submittal requirement with no matching spec product to the Issue Registry (command and severity mapping in construction-guide)
 
@@ -113,10 +113,12 @@ This skill reads from `.construction/skills/spec_text/*.txt` files provisioned b
 3. Sort by CSI section number
 4. Build the queue
 
+Start a new run (unless Resumption, below, resumes one). Its files go in its own folder, `.construction/skills/submittal-log-generator/runs/{run_id}/`, with `run_id` the start time (`20261202-0530`): `sections/` for the section files and `submittal_extraction_items.json`. A previous run's files are never mixed in or deleted: if `submittal_extraction_state.yaml` exists, first move it into its run's folder (`mv`); one with no `run_id`, from a version before run folders, goes with any `submittal_extraction_items.json` and `submittal_batch_*.json` beside it into `.construction/skills/submittal-log-generator/runs/previous/`.
+
 Initialize state file:
 ```yaml
 # .construction/skills/submittal-log-generator/submittal_extraction_state.yaml
-run_id: "uuid"
+run_id: "20261202-0530"
 started: "ISO-8601"
 status: "in_progress"
 total_sections: 48
@@ -312,7 +314,7 @@ Before writing to Excel:
 4. **Number sequentially**: Assign Submittal No. within each section
    (03 30 00-001, 03 30 00-002, etc.)
 
-Write the assembled data to: `.construction/skills/submittal-log-generator/submittal_extraction_items.json`
+Write the assembled data to the run's items file, `.construction/skills/submittal-log-generator/runs/{run_id}/submittal_extraction_items.json` (it already holds the merged sections)
 
 This JSON file is the data contract between Claude's intelligence and the rigid export script. Schema:
 ```json
@@ -355,7 +357,7 @@ This JSON file is the data contract between Claude's intelligence and the rigid 
 
 **Assembly rules:**
 - Write `submittal_extraction_items.json` yourself — you have the schema above, write the JSON directly.
-- If you fanned out to batch files, merge them with `merge_submittal_batches.py` (see Per-Section Processing Pattern) — do not write a script of your own to merge.
+- Run `merge_submittal_batches.py` before Step 3 (see Per-Section Processing Pattern) — do not write a script of your own to merge. Running it again after Step 3 adds nothing: a section already in the items file is never merged again.
 - Run only the scripts in Rules (above).
 
 ### Step 4: Excel Output — RIGID
@@ -369,7 +371,7 @@ Discover the output location before running the export script:
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" \
   "${CLAUDE_SKILL_DIR}/scripts/export_submittal_log.py" \
-  --data ".construction/skills/submittal-log-generator/submittal_extraction_items.json" \
+  --data ".construction/skills/submittal-log-generator/runs/{run_id}/submittal_extraction_items.json" \
   --output "{resolved_output_path}"
 ```
 
@@ -400,7 +402,7 @@ output_file: "{resolved_output_path}"
 
 ### Per-Section Processing Pattern — RIGID
 
-The accumulator is `.construction/skills/submittal-log-generator/submittal_extraction_items.json`. Claude writes this file directly as JSON; the one script that touches it is `merge_submittal_batches.py`, after a fan-out.
+Each section's items go to their own file as soon as the section is done: `.construction/skills/submittal-log-generator/runs/{run_id}/sections/<section>.json` (`03-30-00.json` for 03 30 00), a bare JSON array of that section's items, `[]` when it has none. A section is done when its file exists. `merge_submittal_batches.py` joins the files into the run's items file.
 
 **Sequential processing (under 60 sections):**
 For each section in the queue, perform Steps 1-2 as a unit:
@@ -408,26 +410,27 @@ For each section in the queue, perform Steps 1-2 as a unit:
 2. Check `quality_rating` in manifest (spec-splitter's text only) — if POOR or DEGRADED, minimum confidence = MEDIUM
 3. Identify submittals (Step 1)
 4. Score confidence (Step 2)
-5. Add the section's items to `submittal_items` in the items file on disk, with the Write tool, before the next section: nothing is held in memory until Step 3
+5. Write the section's file, `sections/<section>.json`, with the Write tool, before the next section: nothing is held in memory until Step 3
 6. Then update the state file (increment processed, update queue_remaining)
 
+After the last section, merge (command below).
+
 **Parallel processing (the default for 60+ sections):**
-Fan out: sub-agents process section batches simultaneously. Each agent MUST write its results directly to a numbered batch file on disk:
-- `.construction/skills/submittal-log-generator/submittal_batch_{NN}.json` — a bare JSON array of submittal items (no wrapper)
-- After all agents complete, merge the batches into the items file:
-  `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_SKILL_DIR}/scripts/merge_submittal_batches.py" --dir ".construction/skills/submittal-log-generator"`
-  It refuses a batch that is not a JSON array, naming it, and writes nothing; it never adds an item twice.
+Fan out: sub-agents process section batches simultaneously. Each agent MUST write each section's file on disk as it finishes the section, `.construction/skills/submittal-log-generator/runs/{run_id}/sections/<section>.json` (a bare JSON array, no wrapper), as above.
+- After all agents complete (and, sequentially, after the last section), merge the section files into the items file:
+  `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_SKILL_DIR}/scripts/merge_submittal_batches.py" --dir ".construction/skills/submittal-log-generator/runs/{run_id}"`
+  It refuses a section file that is not a JSON array, naming it, and writes nothing. It never merges a section that is already in the items file, so it can run again on resume or after Step 3.
 - Then fill `project_info` and `qa_sections` (Step 3) to produce the final `submittal_extraction_items.json`
 
-**Anti-pattern — never do this:** Do not have agents return JSON in their response text and then parse it from conversation logs (JSONL). This is fragile and leads to data corruption. If an agent's batch file is missing, re-run that agent.
+**Anti-pattern — never do this:** Do not have agents return JSON in their response text and then parse it from conversation logs (JSONL). This is fragile and leads to data corruption. If a section's file is missing, that section is not done: re-run it.
 
-After all sections are processed, write the final `submittal_extraction_items.json` per the schema in Step 3.
+After all sections are merged, write the final `submittal_extraction_items.json` per the schema in Step 3.
 
 ---
 
 ## Resumption
 
-Check for `.construction/skills/submittal-log-generator/submittal_extraction_state.yaml`. If `status: in_progress`, resume from `queue_remaining`. If any `submittal_batch_*.json` files are there, merge them first with `merge_submittal_batches.py` (it adds only items not already in the items file); a section is done when its items are in either. Then load previously extracted items from `.construction/skills/submittal-log-generator/submittal_extraction_items.json`.
+Check for `.construction/skills/submittal-log-generator/submittal_extraction_state.yaml`. Resume only when it has `status: in_progress` and a `run_id` (Step 0 writes both; Step 5 sets `complete`). The sections still to do are `queue_remaining` less every section with a file in `.construction/skills/submittal-log-generator/runs/{run_id}/sections/`. Do those, then merge. Otherwise (no state file, `status: complete`, or no `run_id`) start a new run (Step 0).
 
 ---
 
@@ -470,7 +473,7 @@ The engineer makes the final decision on what to keep or remove.
 - Does not create a transmittal or submission package
 - Does not validate submittals against 01 33 00 requirements
 - Does not replace PE review — the flagging system is designed to SUPPORT human review, not eliminate it
-- Does not require custom scripts: Rules (above) lists the scripts it runs, and all data assembly is Claude writing JSON directly
+- Does not require custom scripts: Rules (above) lists the scripts it runs; Claude writes every item as JSON, and the merge script only joins the section files
 
 ---
 

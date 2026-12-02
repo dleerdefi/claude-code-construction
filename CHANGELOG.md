@@ -8,7 +8,7 @@ What each release changes for the people using the skills. Releases before 0.6.1
   - Every path a skill names resolves, and each skill has one `Allowed scripts` list that covers what it runs; `dev/gate` checks both (`dev/check_skill_text.py`). Text that contradicted a script now follows it: bid-tabulator's math check and workbook tabs, sheet-splitter's index, spec-splitter's overwrite, rfi-drafter's template reading.
   - Six skills (construction-guide, subcontract-writer, submittal-log-generator, tag-audit-and-takeoff, schedule-extractor, code-researcher) open with a short `## Rules` block: the user checkpoints, the never-do lines and the allowlist, early enough to survive compaction.
   - Resume resumes: submittal-review records each step it completes, bid-tabulator's state file has the `status` its resume reads, submittal-log-generator writes each section's items to disk as it goes, and code-researcher's scope counts as confirmed only after you confirm it.
-  - submittal-log-generator fans out to subagents by default at 60+ sections and merges their batch files with a new script, `merge_submittal_batches.py`, in place of `jq` (absent on Windows); a resumed run merges them too. bid-evaluator no longer tells Claude to offload references.
+  - submittal-log-generator fans out to subagents by default at 60+ sections. Each section's items go to their own file in the run's folder (`runs/<run_id>/sections/`) as the section is done, and a new script, `merge_submittal_batches.py`, joins them in place of `jq` (absent on Windows); it never merges a section twice, so resume and a re-run after Step 3 are safe. A new run never mixes with an earlier run's files. bid-evaluator no longer tells Claude to offload references.
 
 ## 0.6.1 (2026-11-27)
 
