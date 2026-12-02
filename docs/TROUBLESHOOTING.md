@@ -20,6 +20,9 @@ If none appear:
 ### Old skills show up twice, or a command runs an old version
 Earlier versions linked (or, on Windows, copied) each skill into `~/.claude/skills/<skill>`. Pull the update and run `./setup` once: it removes those links and moves old copies to `~/.construction-skills/old-skill-copies/`.
 
+### Upgrading a clone from an earlier version
+Pull the update and re-run `./setup` once to clean up the old per-skill links. Remove the `@~/.claude/skills/construction/.claude/skills/CLAUDE.md` line from your project's `CLAUDE.md`: that guide now ships as the `construction-guide` skill.
+
 ### Setup hangs on Windows
 The venv creation or pip install may take a minute on Windows. If it hangs longer than 5 minutes, try:
 ```bash

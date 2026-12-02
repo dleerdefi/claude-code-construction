@@ -19,7 +19,7 @@ Run this **after** `/init` has created the base CLAUDE.md.
 ```
 /init (built-in) → THIS SKILL → /construction:spec-splitter, /construction:sheet-splitter → /construction:submittal-log-generator
 ```
-Runs once per project. Identifies which Builder skills should run next.
+Runs once per project. Identifies which skills should run next.
 
 ## Workflow
 

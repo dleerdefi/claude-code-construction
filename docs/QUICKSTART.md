@@ -56,6 +56,8 @@ Where it writes:
 
 It writes nothing in a project folder until a skill runs there.
 
+Each skill runs its scripts as shell commands through `construction-python`, so on a first run Claude Code may ask you to approve many of them. To approve them all at once, add an allow rule to `.claude/settings.local.json` in the project folder (or to `~/.claude/settings.json` for every project): `{"permissions": {"allow": ["Bash(*construction-python*)"]}}`.
+
 ### Step 4: Check
 
 1. `claude plugin list` shows `construction@construction-skills`, enabled. In Claude Code, typing `/construction:` lists the skills.
@@ -63,13 +65,13 @@ It writes nothing in a project folder until a skill runs there.
 
 [Validating your install](VALIDATING.md) has the full checks. To work on the skills themselves, or to use the newest unreleased ones, clone the repository instead ([Setup in the README](../README.md#setup), Option B).
 
-## Try It: Index Your Project
-
 ## No Documents Yet?
 
 The plugin carries a small sample project: a drawing set and a project manual. Copy `evals/plugin/_fixtures/sample-project/` from the plugin's folder (a clone, or the marketplace install's `installPath`, found as in [Validating your install](VALIDATING.md)) to a folder of your own, and open Claude Code there. Don't run skills inside the plugin's own folder: they write their output next to the documents.
 
 The real-document evals use a larger set, Sanibel Fire and Rescue Station 172, which is optional and downloaded separately ([Running Evals](RUNNING_EVALS.md#get-test-documents) names its six files).
+
+## Try It: Index Your Project
 
 Open Claude Code in a folder with construction documents and type:
 
@@ -92,7 +94,7 @@ If you have a drawing sheet with a door, finish, or equipment schedule:
 ```
 
 Claude will:
-1. Open the PDF and locate the schedule table
+1. Rasterize the sheet and locate the schedule table
 2. Extract every row using pdfplumber (with vision fallback if table detection fails)
 3. Save the data to an Excel (.xlsx) workbook
 4. Report the extraction quality (row count, column count)
