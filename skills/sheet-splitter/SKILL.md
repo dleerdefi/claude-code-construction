@@ -107,8 +107,7 @@ The cover or title sheet usually lists every sheet in a drawing index (also call
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/pdf_text.py" "{sheets_dir}/{index sheet}.pdf"
 ```
-<!-- TODO(owner): rasterize_page.py --crop takes percentages (0-100); crop_region.py --box takes pixels or 0-1 with --normalized. Which unit the scripts share is the owner's choice -->
-If the page shows VISION, rasterize the index's area (`--crop x1,y1,x2,y2`, percentages of the page) and read it by vision:
+If the page shows VISION, rasterize the index's area (`--crop x1,y1,x2,y2`, percentages of the page; a 0-1 box from the text layer is multiplied by 100) and read it by vision:
 ```bash
 mkdir -p ".construction/skills/sheet-splitter/pages"
 "${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py" "{sheets_dir}/{index sheet}.pdf" 1 --dpi 200 --crop "x1,y1,x2,y2" --output ".construction/skills/sheet-splitter/pages/index.png"

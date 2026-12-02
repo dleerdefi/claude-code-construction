@@ -4,18 +4,7 @@ The pe-review skill's behavioral rules, read at the start of a PE-level review (
 
 ## Document Precedence (apply throughout the review)
 
-When documents conflict, this hierarchy governs. State which source controls — never present conflicts as equally valid.
-
-<!-- TODO(owner): this precedence list differs from construction-guide's (Document Authority & Precedence); which one to keep is the owner's choice -->
-```
-1. Change Orders / CCDs (reverse chronological)
-2. RFI Responses classified as Directives
-3. Addenda / ASIs (reverse chronological)
-4. Approved Submittals (product-specific data ONLY — specs still govern workmanship/QA)
-5. RFI Responses classified as Clarifications
-6. Supplementary Conditions → General Conditions
-7. Specifications ↔ Drawings (complementary — flag conflicts for RFI)
-```
+When documents conflict, the precedence in construction-guide (Document Authority & Precedence) governs. State which source controls — never present conflicts as equally valid.
 
 Drawing-vs-drawing: large scale governs small scale. Figured dimensions govern over scaled — never scale a drawing. Specific notes govern general notes. Later dates govern earlier.
 

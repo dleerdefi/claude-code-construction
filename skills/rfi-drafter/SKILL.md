@@ -31,7 +31,6 @@ error vs. intentional design.
 - `${CLAUDE_SKILL_DIR}/scripts/rfi_export.py` — export the RFI to .docx, from the firm's template or in the generic format
 - `${CLAUDE_PLUGIN_ROOT}/scripts/docx_text.py` — read a .docx template's paragraphs and tables to map its fields (Step 0)
 - `${CLAUDE_PLUGIN_ROOT}/scripts/issue_manager.py` — manage the ambient issue registry in `.construction/skills/issues/` (read, write, escalate)
-- `${CLAUDE_PLUGIN_ROOT}/scripts/rfi/generate_rfi_pdf.py` — generate a PDF RFI <!-- TODO(owner): the text says output is always .docx; whether to keep this PDF generator is the owner's choice -->
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/rasterize_page.py` — rasterize a drawing page for vision reading
 - `${CLAUDE_PLUGIN_ROOT}/scripts/pdf/crop_region.py` — crop a region of a rasterized sheet for targeted reading
 - `${CLAUDE_PLUGIN_ROOT}/scripts/corrections_append.py` — AgentCM mode: record a correction of AgentCM's data (`${CLAUDE_PLUGIN_ROOT}/reference/agentcm-mode.md`)

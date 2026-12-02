@@ -255,18 +255,18 @@ Apply these rules automatically when answering ANY question about construction d
 
 ### Contract Document Hierarchy
 
-When information conflicts between documents, the following precedence governs. Do not present conflicting information as equally valid without stating which source controls.
+A contract's own order-of-precedence clause governs; check the Agreement and the General Conditions for it. This list is the default when it has none. Do not present conflicting information as equally valid without stating which source controls.
 
-<!-- TODO(owner): this precedence list differs from pe-review's pe_review_rules.md; which one to keep is the owner's choice -->
 ```
-1. Agreement (Owner–Contractor)
-2. Modifications (Change Orders, in reverse chronological order)
-3. Addenda (in reverse chronological order — latest governs)
+1. Change Orders / CCDs (latest first)
+2. Agreement (Owner–Contractor)
+3. Addenda / ASIs (latest governs)
 4. Supplementary Conditions
 5. General Conditions (AIA A201 or ConsensusDocs equivalent)
-6. Specifications (Project Manual)
-7. Drawings
+6. Specifications ↔ Drawings (complementary — flag conflicts for RFI)
 ```
+
+RFI responses and approved submittals are "interpretations, not contract documents unless formalized by ASI, CCD or change order".
 
 Specifications and Drawings are complementary, not ranked against each other in all cases. When they conflict, flag both sources and recommend an RFI. Some contracts explicitly rank one above the other — check the General Conditions for the project-specific precedence clause.
 

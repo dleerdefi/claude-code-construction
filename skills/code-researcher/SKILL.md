@@ -181,7 +181,6 @@ addressed — your job is to identify everything they should have considered.
 
 Present to the user:
 
-<!-- TODO(owner): "Code year: [inferred from drawing date]" below differs from Phase 3a's "Do not assume the latest published edition is what's adopted"; which to keep is the owner's choice -->
 ```
 I have enough context to start. Before I begin research, here's what I'm planning:
 
@@ -191,7 +190,7 @@ PROJECT
   Occupancy:     [group]
   Type:          [construction type]
   Sprinklered:   [yes/no/unknown]
-  Code year:     [inferred from drawing date]
+  Code year:     [read first from the set's code summary or life-safety sheet, then confirmed against the jurisdiction's adoption (Phase 3a); the drawing date is only a hint]
 
 SCOPE I'LL RESEARCH
   Spec sections: [list]
@@ -273,7 +272,9 @@ Summarize Pass 1 into a flat inventory used for gap diffing in Phase 4. Write to
 
 Before researching requirements, establish which edition of each code is
 adopted by the jurisdiction. This is non-negotiable — code requirements
-vary significantly between editions.
+vary significantly between editions. Start from the edition the set's code
+summary or life-safety sheet names (Phase 1), and confirm it against the
+jurisdiction's adoption; the drawing date is only a hint.
 
 Search for:
 ```
