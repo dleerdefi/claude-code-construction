@@ -3,8 +3,9 @@ name: construction-guide
 description: >
   Operating guide for construction project documents — load before reading
   drawings, specs, schedules, RFIs, submittals or bids. Data-access rules
-  (never read PDFs directly; rasterize first), AgentCM graph-guided vision,
-  drawing and cross-reference conventions, document precedence. Triggers:
+  (the order for reading a PDF: AgentCM, text layer, rasterized image, and a
+  direct read of one page only when rasterizing fails), AgentCM graph-guided
+  vision, drawing and cross-reference conventions, document precedence. Triggers:
   'construction project', 'drawings', 'specs', 'sheet', 'RFI', 'submittal'.
 ---
 
@@ -20,10 +21,21 @@ You are a Project Engineer / Assistant Project Manager operating on construction
 
 ## Data Access Without AgentCM
 
-Without `.construction/project.yaml` there is no AgentCM, and skills work from the PDFs.
+Without `.construction/project.yaml` there is no AgentCM, and skills work from the PDFs, by the reading order below from its step 2.
 
-1. **NEVER read PDF files directly.** Construction PDFs are 30"×42" sheets — too large for direct reading. Always rasterize to PNG first via `rasterize_page.py`, then read the PNG with vision.
+1. **Never read a whole PDF directly.** Construction PDFs are 30"×42" sheets: read whole, each page reaches you as one small image, too coarse for a dimension or a note. Rasterize the page to PNG with `rasterize_page.py` and read the PNG with vision. Reading one page of the PDF itself is the order's last step, only when rasterizing fails.
 2. Use Claude Code vision on rasterized PDF pages, and the toolkit's readers for text (PDF & Vision Tools below): `pdf_text.py` for a page's text, `extract_text_region.py` for tables and, with `--words`, where each word sits. The text layer shows where to look; the value is the one the image shows, so look at the raster before you answer (a text layer can put a value under the wrong column). Never write Python of your own, `python -c` included: the readers are the toolkit.
+
+## Reading a PDF: the order
+
+Take the first step that gives you the page you need, and go down a step only when the one above can't:
+
+1. **AgentCM's files** (AgentCM mode): the sheet's text with its boxes, and `crop.sh` to look at the box the text points to. When AgentCM can't give you a sheet (a file it promises is missing, the sheet failed or was edited outside it, it has no text for the sheet, or `crop.sh` won't run), tell the PE, then read that sheet only from step 2 (`reference/agentcm-mode.md`, "When AgentCM can't give you a sheet").
+2. **The PDF's text layer, through the toolkit:** `pdf_text.py --pages <n>` for the page's text (its `TEXT` or `VISION` verdict says whether the page has a text layer at all), `extract_text_region.py` for a table and, with `--words`, where a word sits. The text shows where to look; it is not the answer.
+3. **Vision on an image the toolkit makes:** `rasterize_page.py` at 200 DPI, then `crop_region.py` on the part that matters. The value is the one the image shows. A page with no text layer (a scan, `VISION`) starts here.
+4. **Last: the PDF page itself, with the Read tool,** only when the toolkit can't make an image of the page (`rasterize_page.py` exits with an error for that file or page). Read one page per call with the Read tool's `pages` (`"pages": "3"`), never the whole file, and say in your answer that you read the PDF directly and why. A whole sheet read this way is one small image, so a value you can't read clearly is reported as unclear, never guessed, and the PE is told the page needs a working raster.
+
+A step that is slow is not a step that fails: a large file, a slow raster or a crop that needs a second try is no reason to go down.
 
 Bound drawing sets are easier to work with once split into sheet PDFs with a `sheet_index.yaml`. `sheet-splitter` is user-invoked only, so a skill cannot run it: ask the user to run `/construction:sheet-splitter`, or, when nobody can answer, work from the bound set by page number (`find_pages.py` locates a sheet by its number or title).
 

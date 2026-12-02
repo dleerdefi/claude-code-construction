@@ -37,7 +37,7 @@ The procedure is the same for every CSI division. Your knowledge of the trade su
 
 Run every script through `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python"`. Double-quote every path. Do not write custom scripts or inline Python. Write every file in the review folder with the Write tool, and change one with the Edit tool. Never use a shell loop, heredoc, `echo >` or `sed -i`, even for fifteen elements that look alike. Check the files with `check_review.py --review-dir`, which names a file that is not valid JSON with its line and column, never with Python of your own. `construction-python` is always there: never probe for another Python (`python3 - <<…`, `python --version`), even with an empty program.
 
-Load the `construction-guide` skill before reading any project document. Never read construction PDFs directly: rasterize pages first.
+Load the `construction-guide` skill before reading any project document. Read a construction PDF by the guide's reading order: rasterize the page and read the image. Read one page of the PDF directly only when rasterizing it fails, and say so where you report that page.
 
 ## Data Contract
 

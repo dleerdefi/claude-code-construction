@@ -80,7 +80,7 @@ my-project/
 The exact folder names don't matter — `/construction:project-setup` will find and classify files anywhere in your project directory.
 
 ### "Do I need AgentCM?"
-No. All skills work standalone: they rasterize PDF pages with the plugin's own scripts and read them as images, and never read PDFs directly. AgentCM is an optional structured data layer that makes skills faster and more accurate by pre-indexing drawings and specs.
+No. All skills work standalone: they rasterize PDF pages with the plugin's own scripts and read them as images, and read a PDF page directly only when it can't be rasterized. AgentCM is an optional structured data layer that makes skills faster and more accurate by pre-indexing drawings and specs.
 
 ## Getting Help
 

@@ -120,7 +120,7 @@ Flat-file mode only. Append construction-specific context to the **project root'
 
 ### Working With These Documents
 - Load the `construction:construction-guide` skill before reading drawings, specs or other project documents.
-- Never read construction PDFs directly; rasterize pages to PNG first (see the guide).
+- Read construction PDFs by the guide's reading order: rasterize a page to PNG and read the image; read a PDF page directly only when rasterizing fails.
 ```
 
 Only append — never overwrite existing CLAUDE.md content.

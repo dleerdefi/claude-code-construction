@@ -9,9 +9,9 @@ The rules every skill follows when AgentCM manages the project folder. Written a
 
 ## Where things are
 
-Follow `.construction/CLAUDE.md` for where things are; it is authoritative about this folder, except its database section. Skills never run `query.sh` or `query.ps1`, whatever the guide offers: the files hold the same data (Which file answers what, below). Start at `.construction/INDEX.md`: every sheet (number, title, revision, discipline, how complete its text is, PDF and page, 1-based), every specification section with its text file, the schedules and legends, and how many rooms are known. Never re-do AgentCM's work: no splitting sheets, extracting specification text or rasterizing whole sheets.
+Follow `.construction/CLAUDE.md` for where things are; it is authoritative about this folder, except its database section. Skills never run `query.sh` or `query.ps1`, whatever the guide offers: the files hold the same data (Which file answers what, below). Start at `.construction/INDEX.md`: every sheet (number, title, revision, discipline, how complete its text is, PDF and page, 1-based), every specification section with its text file, the schedules and legends, and how many rooms are known. Never re-do AgentCM's work: no splitting sheets, extracting specification text or rasterizing whole sheets AgentCM has processed. The one exception is a sheet or section AgentCM can't give you (When AgentCM can't give you a sheet, below).
 
-**Specification text** is in `.construction/specs/<section>.txt` (`08 71 00` is `08-71-00.txt`; each line starts with its page in the manual), one file per section INDEX.md lists under Specification sections. A section's text is never extracted again from the PDF. Two things are not in `specs/`:
+**Specification text** is in `.construction/specs/<section>.txt` (`08 71 00` is `08-71-00.txt`; each line starts with its page in the manual), one file per section INDEX.md lists under Specification sections. A section's text is never extracted again from the PDF, unless its file is missing (When AgentCM can't give you a sheet, below). Two things are not in `specs/`:
 - **A read manual's pages in no section** (covers, a table of contents, an appendix). INDEX.md lists them under "Spec manuals read". Read those pages, and only those, in the PDF: `pdf_text.py --pages <n>`, or `rasterize_page.py` on that page.
 - **A manual INDEX.md lists under "Spec manuals not read"** (a scan, or no SECTION headings). spec-splitter splits and extracts it, and its sections are read from `.construction/skills/spec_text/`.
 
@@ -22,11 +22,11 @@ AgentCM's data comes ahead of anything a skill could extract itself; the documen
 1. **The drawing or specification itself.** A drawing is seen through `crop.sh`: used to check, never as the first stop. A specification section is read in its `specs/` file, never extracted again from the PDF to check it: text that looks incomplete (a part missing, a "B." with no "A.") is reported as incomplete.
 2. **What a person confirmed in AgentCM:** lines marked `accepted`, rows marked `schedule`, accepted zones' tables, confirmed sheet names and vocabularies.
 3. **What AgentCM read from the text alone:** lines marked `text` or `pending`, estimated view areas, sheets marked `partial`. Leads to check, not facts.
-4. **The skill's own extraction**, only for what AgentCM does not hold (the meaning of a schedule's rows, a symbol count).
+4. **The skill's own extraction**, only for what AgentCM does not hold (the meaning of a schedule's rows, a symbol count), or for a sheet AgentCM can't give you (below). Say beside each such value that it is your own reading of the PDF, not AgentCM's.
 
 ## When a file is missing, or a search finds nothing
 
-- A file the contract promises is missing (`sheets/A-501.tsv`, say): AgentCM has not processed it. Tell the PE and stop that part of the work; do not fall back to your own extraction.
+- A file the contract promises is missing (`sheets/A-501.tsv`, say): AgentCM has not processed it. AgentCM can't give you that sheet: follow the next section.
 - `.construction/pending.tsv`, when it exists, lists what AgentCM is behind on. Read its columns by their header names: `sheet`, `since`, `state`, `file`, `reason`.
   - `queued`: the sheet's files will show its edits within seconds.
   - `failed`: a refresh did not complete; `reason` says why.
@@ -34,6 +34,23 @@ AgentCM's data comes ahead of anything a skill could extract itself; the documen
 
   Check it before trusting a sheet's files. No file means every file is current.
 - A search of `tags.tsv`, `xrefs.tsv` or a `.groups.tsv` that finds nothing proves nothing: they hold only what was accepted or found in the text. Say "not found in AgentCM's index", never "does not exist".
+
+## When AgentCM can't give you a sheet
+
+AgentCM can't give you a sheet (or a specification section) when:
+- a file the contract promises for it is missing (`sheets/A-501.tsv`, `specs/08-71-00.txt`);
+- `pending.tsv` marks it `failed`, or marks a file you need `edited`;
+- INDEX.md shows no text for it (Text `pending` or `failed`);
+- `crop.sh` exits with an error on it, other than a box too large (exit 2), which a smaller box fixes.
+
+A `queued` sheet is not one of these: its files catch up within seconds, so read them again before anything else.
+
+1. **Tell the PE first:** which sheet, what AgentCM is missing for it, and that you are reading that sheet from its PDF instead. This is a notice, not a question: go on without waiting for an answer.
+2. **Then read that sheet only, from the PDF,** by construction-guide's reading order from step 2. The PDF and page are in INDEX.md (1-based): `pdf_text.py --pages <n>` or `extract_text_region.py` on that page to find where to look, `rasterize_page.py` on that page and `crop_region.py` to look, and the Read tool on that one page (`"pages": "<n>"`) only if `rasterize_page.py` fails. For a section, read its pages INDEX.md lists, those pages only.
+3. **What you read this way is your own extraction** (Which source wins, 4): say so beside each value. Keep it in your skill's own files under `.construction/skills/<skill>/`, never in AgentCM's: AgentCM fills in the sheet once it processes it.
+4. **Every other sheet still comes from AgentCM's files and `crop.sh`.**
+
+A skill whose own steps say what to do with such a sheet follows its own: tag-audit-and-takeoff counts a sheet `pending.tsv` lists from its files and marks every tag on it to confirm.
 
 ## Looking at a drawing
 

@@ -75,7 +75,7 @@ After `/init` creates the base `CLAUDE.md`, the `/project-setup` skill enriches 
 3. **Amend `CLAUDE.md`** — Append construction-specific context to the existing `CLAUDE.md`:
    - Document locations: drawing set, specifications, schedule, RFI log, submittal log (or "not found")
    - Status: operational mode, and whether sheets are indexed, specs are split and spec text is extracted
-   - A pointer to the `construction:construction-guide` skill and the rule never to read construction PDFs directly
+   - A pointer to the `construction:construction-guide` skill and its reading order for PDFs (rasterize a page and read the image; a direct read of one page only when rasterizing fails)
 
 **The `CLAUDE.md` is the universal context anchor.** Every skill reads it at activation to know where documents live and which navigation strategy to use. Skills must never hardcode paths — they must always resolve paths through `CLAUDE.md`.
 
@@ -98,7 +98,7 @@ After `/init` creates the base `CLAUDE.md`, the `/project-setup` skill enriches 
 
 ### Working With These Documents
 - Load the `construction:construction-guide` skill before reading drawings, specs or other project documents.
-- Never read construction PDFs directly; rasterize pages to PNG first (see the guide).
+- Read construction PDFs by the guide's reading order: rasterize a page to PNG and read the image; read a PDF page directly only when rasterizing fails.
 ```
 
 In AgentCM projects, AgentCM's own data layout is documented in the "Data Mode Detection" section of `skills/construction-guide/SKILL.md`, which is the source for that layout. This SOP does not repeat it, because it changes with AgentCM versions.
