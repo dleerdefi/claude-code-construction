@@ -2,6 +2,10 @@
 
 What each release changes for the people using the skills. Releases before 0.6.1 are described by their tags (`v0.5.1`, `v0.6.0`) and their pull requests.
 
+## Unreleased
+
+- **A hook holds the skills' hard rules.** In a construction project, a PreToolUse hook refuses reading a PDF directly, writing a Python file or running inline Python, writing, moving or deleting anything under `.construction/` outside `.construction/skills/` (and `corrections.tsv` other than through `corrections_append.py`), and querying AgentCM's database. Until now these were rules in the skills that the evals graded afterwards; inline Python showed up in every schedule-extractor and rfi-drafter run on 2026-10-13. The hook uses the eval guard's shell parsing (`evals/harness/guard.py`), does nothing in other folders, lets the call through if it fails, and turns off with `CONSTRUCTION_SKILLS_NO_RULES_HOOK=1` (docs/TROUBLESHOOTING.md).
+
 ## 0.6.1 (2026-11-27)
 
 - **AgentCM contract 2.** The skills target AgentCM's agent contract version 2: `xrefs.tsv` has a `callout_kind` column before `text`. A folder written under contract 1 reads the same, and a skill tells you only when the version is missing or newer than 2. The AgentCM-mode evals run against AgentCM's contract fixture at `1ce35832`.

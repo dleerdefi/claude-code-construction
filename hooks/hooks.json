@@ -1,0 +1,18 @@
+{
+  "description": "Construction project rules: in a construction project, refuses reading a PDF directly, Python files and inline Python, writes under .construction/ outside skills/, and queries of AgentCM's database. See scripts/hooks/project_rules.py.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CONSTRUCTION_SKILLS_NO_BOOTSTRAP=1 \"${CLAUDE_PLUGIN_ROOT}/bin/construction-python\" \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks/project_rules.py\"",
+            "timeout": 15,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ]
+  }
+}
