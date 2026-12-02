@@ -328,12 +328,25 @@ def shell_writes(command: str, cwd: str | None) -> list[tuple[str, str]]:
     return writes
 
 
+def _workspace_spellings(ws: str) -> list[str]:
+    """The workspace, plus on Windows its Git Bash spelling `/tmp/<rest>` when it lies under the system temp
+    folder (Git Bash mounts that folder at /tmp, so both name the same files)."""
+    out = [ws]
+    if os.name == "nt":
+        temp = normalize(tempfile.gettempdir()).rstrip("/")
+        if _is_under(ws, temp) and ws.lower() != temp.lower():
+            out.append("/tmp" + ws[len(temp):])
+    return out
+
+
 def shell_write_targets(command: str, workspace: str) -> list[str]:
     """Paths a shell command writes (redirects, -o/--output, mkdir, touch, rm, tee, cp/mv destinations,
     sed -i) that lie outside the workspace. Relative paths follow the command's own cd; a path behind a
     variable the command never sets is skipped rather than guessed. A file moved in from outside is not one."""
     ws = normalize(workspace)
-    return [target for how, target in shell_writes(command, ws) if how != "mv-from" and not _is_under(target, ws)]
+    spellings = _workspace_spellings(ws)
+    return [target for how, target in shell_writes(command, ws)
+            if how != "mv-from" and not any(_is_under(target, s) for s in spellings)]
 
 
 def outside_writes(tool_uses: list[dict], guard_log: list[dict], workspace: str) -> list[str]:

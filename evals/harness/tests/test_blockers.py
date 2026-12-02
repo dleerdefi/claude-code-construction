@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from graders import GraderResult, grade_blockers, mark, score  # noqa: E402
@@ -65,6 +66,27 @@ class WritesOutside(unittest.TestCase):
         uses = [{"type": "tool_use", "name": "Bash", "input": cmd}]
         self.assertEqual(outside_writes(uses, [{"tool": "Bash", "allow": False, "input": cmd}], WS), [])
         self.assertEqual(outside_writes(uses, [{"tool": "Bash", "allow": True, "input": cmd}], WS), [normalize("/tmp/a.png")])
+
+
+@unittest.skipUnless(os.name == "nt", "Git Bash spells the Windows temp folder /tmp")
+class GitBashTmpSpelling(unittest.TestCase):
+    """A workspace under the Windows temp folder is the same folder as Git Bash's /tmp/<rest> (invented paths)."""
+    FAKE_TEMP = "C:/Users/someone/AppData/Local/Temp"
+    FAKE_WS = FAKE_TEMP + "/construction-eval/case-r1"
+
+    def outside(self, cmd):
+        with mock.patch("guard.tempfile.gettempdir", return_value=self.FAKE_TEMP):
+            return shell_write_targets(cmd, self.FAKE_WS)
+
+    def test_a_relative_write_after_cd_to_the_tmp_spelling_is_inside(self):
+        cmd = ('cd "/tmp/construction-eval/case-r1"; '
+               'x split.py "Manual.pdf" --output-dir "02 - Specifications/Specification Sections"')
+        self.assertEqual(self.outside(cmd), [])
+
+    def test_a_write_to_another_tmp_folder_is_still_outside(self):
+        self.assertEqual(self.outside("cp a.png /tmp/elsewhere/a.png"), [normalize("/tmp/elsewhere/a.png")])
+        self.assertEqual(self.outside('cd "/tmp/construction-eval/case-r2"; mkdir out'),
+                         [normalize("/tmp/construction-eval/case-r2/out")])
 
 
 def run(modified=(), deleted=(), trace=(), case="t", block=None):
