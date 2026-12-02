@@ -356,8 +356,7 @@ claude-code-construction/               # Plugin root = ${CLAUDE_PLUGIN_ROOT} (e
 │   └── shared.py                       # Helpers shared by the scripts
 ├── bin/                                # On the Bash PATH while the plugin is enabled
 │   ├── construction-python             # Python venv wrapper (creates the venv on first use)
-│   ├── construction-config             # Plugin configuration helper
-│   └── construction-analytics          # Usage analytics helper
+│   └── construction-config             # Plugin configuration helper
 ├── evals/                              # Eval harness (harness/) and cases (plugin/); see Section 7
 ├── docs/                               # Quickstart, troubleshooting, validation, this SOP
 ├── dev/                                # Contributor scripts (link a live checkout)

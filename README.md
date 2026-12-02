@@ -46,7 +46,9 @@ git clone https://github.com/dleerdefi/claude-code-construction .claude/skills/c
 .claude/skills/construction/setup
 ```
 
-Claude Code loads the clone as the `construction` plugin in new sessions (or run `/reload-plugins` in an open one). `./setup` creates the Python environment and removes skill links left by older versions. Update later with `git pull` in the clone.
+Claude Code loads the clone as the `construction` plugin in new sessions (or run `/reload-plugins` in an open one). Update later with `git pull` in the clone.
+
+`./setup` writes, outside the clone: the Python environment at `~/.construction-skills/venv`, and beside it a `config` file (the Python path) and an empty `sessions` folder; skill links left by older versions are removed and older skill copies moved to `~/.construction-skills/old-skill-copies/`. With `--global` or `--project` it copies the clone to `~/.claude/skills/construction` or `.claude/skills/construction`. When it finds Codex (`~/.codex`) or Kiro (`~/.kiro`), it asks before copying the skills to `~/.codex/skills/construction` or `~/.kiro/skills/construction`; run without a terminal it copies nothing unless you pass `--other-tools`. [SECURITY.md](SECURITY.md#what-the-plugin-does-on-your-machine) lists the same.
 
 ### Start using skills
 

@@ -26,7 +26,13 @@ Fixes go into the latest release only. Marketplace installs update when a new ve
 The plugin is a set of Claude Code skills and the Python scripts they run. It has no server and no service of its own.
 
 - **Files it reads:** the project documents in the folder Claude Code is opened in. With AgentCM, also AgentCM's files under `.construction/`. It never reads AgentCM's database: the commit gate (`dev/check_no_queries.py`) fails on any query wrapper, `query_command` or `psql` in what the plugin ships.
-- **Files it writes:** deliverables (spreadsheets, Word documents, split PDFs) in the project folder, and working data in `.construction/skills/`. Nothing else under `.construction/`. Outside the project, it writes only its Python environment, `~/.construction-skills/venv`.
+- **Files it writes:** deliverables (spreadsheets, Word documents, split PDFs) in the project folder, and working data in `.construction/skills/`. Nothing else under `.construction/`. Outside the project, a skill writes only its Python environment, `~/.construction-skills/venv`.
+- **What `./setup` writes** (clones only; a marketplace install never runs it), outside the clone:
+  - the Python environment, `~/.construction-skills/venv`;
+  - in `~/.construction-skills/`: a `config` file holding that environment's Python path, and an empty `sessions` folder;
+  - the per-skill links and copies that versions before the plugin left in `~/.claude/skills/` (and in a project's `.claude/skills/`): it removes the links and moves the copies to `~/.construction-skills/old-skill-copies/<date and time>/`;
+  - with `--global`, a copy of the clone at `~/.claude/skills/construction`; with `--project`, at `.claude/skills/construction` in the folder you run it from; with `--dev`, a link at `~/.claude/skills/construction` (macOS and Linux);
+  - when `~/.codex` or `~/.kiro` exists and you say yes, or pass `--other-tools`, a copy of the skills at `~/.codex/skills/construction` or `~/.kiro/skills/construction`. Run without a terminal and without `--other-tools`, it copies nothing there.
 - **Scripts:** skills run only the scripts in this repository and never write their own. The evals grade this.
 - **Network:**
   - The first time a script runs, `pip` installs `requirements.txt` from PyPI into that environment.
