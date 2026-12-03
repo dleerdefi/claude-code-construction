@@ -6,9 +6,12 @@ The evals check that the skills produce correct outputs, first on a small built-
 
 The real-document evals use the plans and specifications for **Sanibel Fire and Rescue Station 172** (Sanibel, Florida; 100% Construction Documents issued January 5, 2024). They are optional: the smoke cases run on small sample projects built into the repository, and the `real` cases are skipped without these files. The PDFs are large, so they are downloaded separately.
 
-The Sanibel Fire and Rescue District posted the bid documents with its Invitation to Bid 24-001: https://sfrd.specialdistrict.org/itb-24-001. That page may no longer list them. You need the four drawing PDFs and the two specification volumes in the table below; if you can't find one, open an issue. This repository doesn't host copies.
+Download them from the owner's Google Drive folders, which anyone with the link can view. Each Drive folder has the same name as the repository folder its files go in:
 
-**The district's procurement page now lists Station 171's bid set (files named `SFRD #171_...`), a different building:** those files are not the test set.
+- `01 - Drawings` holds the four drawing sets: https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t
+- `02 - Specifications` holds both project manual volumes: https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj
+
+You need the four drawing PDFs and the two specification volumes in the table below; if you can't find one, open an issue. This repository doesn't host copies.
 
 | Document | File | Contents | Size |
 |----------|------|----------|------|

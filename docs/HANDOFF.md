@@ -1,13 +1,13 @@
-# Handoff: the skills repository after 0.6.1
+# Handoff: the skills repository after 0.6.2
 
 Written 2026-11-27, when the session that built 0.6.0 and 0.6.1 closed. From here, changes to this repository are built by workers that the owner's deputy starts, each from a written spec. This file is what such a worker, or anyone new, needs before starting.
 
 ## Where things stand
 
-- **Released:** `v0.6.1` (tag on `a710f8f`, PR #36). It targets AgentCM's agent contract 2. Marketplace installs come from the tag: `.claude-plugin/marketplace.json` pins `ref` `v0.6.1` and its `sha`, and `main` can hold unreleased work.
-- **After the release:** #38 (docs only) points the Sanibel test set to its public source instead of copies in a Drive folder.
+- **Released:** `v0.6.2` (an annotated tag on `d47d1401`, released from PR #43). It targets AgentCM's agent contract 2. Marketplace installs come from the tag: `.claude-plugin/marketplace.json` pins `ref` `v0.6.2` and its `sha` (PR #44), and `main` can hold unreleased work.
+- **After the release:** #38 (docs only) points the Sanibel test set to its public source instead of copies in a Drive folder; after 0.6.2, a later docs-only PR points it back to the owner's Google Drive folders, which are now the only download.
 - **Branches on GitHub:** all merged except the branch holding this file. Merged branches can be deleted at any time.
-- **Tags:** `v0.5.1`, `v0.6.0`, `v0.6.1`, and older `archive/*` tags. Don't delete, move or rewrite any tag or published history: that is the owner's decision.
+- **Tags:** `v0.5.1`, `v0.6.0`, `v0.6.1`, `v0.6.2`, and older `archive/*` tags. Don't delete, move or rewrite any tag or published history: that is the owner's decision.
 
 ## How a release is made
 

@@ -50,7 +50,7 @@ Then check where things landed:
 
 ### Sample project
 
-The sample project is the Sanibel Fire and Rescue Station 172 plans and specifications, placed in `evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/`. Its PDFs are large, so they are downloaded separately: see [Running Evals](RUNNING_EVALS.md#get-test-documents) for the links and where to put them.
+The sample project is the Sanibel Fire and Rescue Station 172 plans and specifications, placed in `evals/test_docs/SANIBEL FIRE AND RESCUE STATION 172/`. Its PDFs are large, so they are downloaded separately from the owner's Google Drive folders: [`01 - Drawings`](https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t) (the four drawing sets) and [`02 - Specifications`](https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj) (both volumes), each into the repository folder of the same name, with file names unchanged. See [Running Evals](RUNNING_EVALS.md#get-test-documents) for the file list and the rest.
 
 ## 5. Automated eval (Windows, macOS and Linux)
 

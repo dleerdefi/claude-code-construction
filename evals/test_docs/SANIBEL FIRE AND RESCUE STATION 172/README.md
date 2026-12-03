@@ -38,7 +38,7 @@ The PDFs are not in the repository, and this set is optional: only the `real` ev
 - `2024-01-05 - SANIBEL FS - CD SPECS - VOL-1.pdf`
 - `2024-01-05 - SANIBEL FS - CD SPECS - VOL-2.pdf`
 
-The Sanibel Fire and Rescue District posted them with its Invitation to Bid 24-001 (https://sfrd.specialdistrict.org/itb-24-001), and that page may no longer list them. **The district's procurement page now lists Station 171's bid set (files named `SFRD #171_...`), a different building:** those files are not the test set. Place the four drawing PDFs in `01 - Drawings/` and the two volumes in `02 - Specifications/`, with their names unchanged.
+Download them from the owner's Google Drive folders, which anyone with the link can view: `01 - Drawings` holds the four drawing sets (https://drive.google.com/drive/folders/1daHRgQ7AZW71MWdTbeO5TPXpVR47Ux9t) and `02 - Specifications` holds both volumes (https://drive.google.com/drive/folders/1rAUukoAtcYixLcrwOtbMtAKQ0Jx3RKHj). Place each Drive folder's files in this folder's subfolder of the same name, `01 - Drawings/` and `02 - Specifications/`, with their names unchanged.
 
 [`docs/RUNNING_EVALS.md`](../../../docs/RUNNING_EVALS.md#get-test-documents) lists each file with its page count and size. Git ignores everything inside those two folders.
 
