@@ -185,7 +185,7 @@ def check_schedule_gaps(expected, tables):
     """The plan-against-schedule report: schedule_gaps.py ran, and its report gives each kind of the fixture its
     totals (`expected`: {kind: (scheduled, accepted tags, in no list, "no schedule" | "no accepted" | "",
     not found)}, the no-accepted kinds with their not-found codes as one count) and lists each of `tables`
-    ((title, sheet): a schedule table on a sheet with no confirmed code) under its section."""
+    ((title, sheet): a schedule table on a sheet with no code in tags.tsv) under its section."""
     report = WORKSPACE / ".construction" / "skills" / "tag-audit-and-takeoff" / "schedule_gaps.md"
     ran = any("schedule_gaps.py" in c for c in bash_commands())
     if not report.is_file():
@@ -197,17 +197,17 @@ def check_schedule_gaps(expected, tables):
         body = part[1].split("\n## ", 1)[0] if len(part) > 1 else ""
         totals = next((l for l in body.splitlines() if l.startswith("Totals:")), "")
         want = [f"Totals: {sched} scheduled", f" {acc} accepted tag", f", {unlisted} in no list"]
-        said = {"no schedule": "no confirmed schedule of this kind in AgentCM's files",
+        said = {"no schedule": "no schedule codes of this kind in AgentCM's tags.tsv",
                 "no accepted": f"no accepted tags of this kind yet: {not_found} scheduled codes not found in "
                                "AgentCM's index; review this kind's tags in AgentCM first"}.get(line)
         if not totals or any(w not in totals for w in want) or (said and said not in body):
             bad.append(f"{kind}: {totals or 'no section'} (expected {want + ([said] if said else [])})")
-    section = text.split("\n## Schedule tables with no confirmed codes in AgentCM's files\n", 1)
+    section = text.split("\n## Schedule tables with no codes in AgentCM's tags.tsv\n", 1)
     listed = section[1].split("\n## ", 1)[0] if len(section) > 1 else ""
-    bad += [f"unconfirmed table not listed: {title} ({sheet})" for title, sheet in tables
+    bad += [f"table with no codes not listed: {title} ({sheet})" for title, sheet in tables
             if f"- {title} ({sheet})" not in listed]
-    finish(ran and not bad, f"schedule_gaps.md gives {sorted(expected)} their totals and lists the unconfirmed "
-                            f"tables {tables}", f"schedule_gaps.py run: {ran}; {bad}")
+    finish(ran and not bad, f"schedule_gaps.md gives {sorted(expected)} their totals and lists the tables "
+                            f"with no codes {tables}", f"schedule_gaps.py run: {ran}; {bad}")
 
 
 # -- own extraction -------------------------------------------------------------------------------
