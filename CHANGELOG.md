@@ -4,7 +4,7 @@ What each release changes for the people using the skills. Releases before 0.6.1
 
 ## 0.6.3 (2026-12-04)
 
-- **What a `schedule` line is (AgentCM).** A line marked `schedule` in AgentCM's `tags.tsv` is either an entry of a list a person confirmed, or a row a schedule-extractor run sent to AgentCM that nobody reviewed there. The file doesn't say which, so the skills now treat it as a lead to check against the drawing, not as confirmed.
+- **What a `schedule` line is (AgentCM).** A line marked `schedule` in AgentCM's `tags.tsv` is either an entry of a list a person confirmed, or a row a schedule-extractor run sent to AgentCM that nobody reviewed there. The file doesn't say which, so the skills' shared guidance now says to check it against the drawing before relying on it. tag-audit-and-takeoff's plan-against-schedule report still calls these lines confirmed.
 
 ## 0.6.2 (2026-12-02)
 
