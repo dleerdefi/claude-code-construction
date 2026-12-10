@@ -12,11 +12,11 @@ Two lists, matched on kind and code together, never on code alone (most door num
    "not in any schedule" group); a line of kind `-` is in it only when no schedule of any kind lists its code.
 
 Each kind gets its totals first. A kind with no `schedule` line gets its count of tags and the line "no
-confirmed schedule of this kind in AgentCM's files". A kind with scheduled codes and no accepted tag of its own
+schedule codes of this kind in AgentCM's tags.tsv". A kind with scheduled codes and no accepted tag of its own
 gets one line counting its not-found codes ("no accepted tags of this kind yet: ..."), and lists only its other
 states. A pending text matches when any one word of it equals the code; a pending element tag carries no kind,
 so it matches a code of any element kind. Last, the schedule tables INDEX.md names whose sheet has no `schedule` line: read as tables
-but not confirmed, so not compared (no key column is read and no kind is guessed from a title).
+but with no codes in tags.tsv, so not compared (no key column is read and no kind is guessed from a title).
 Doors and rooms come first. A tag on any sheet counts; no thresholds, no fuzzy matching. The ingested row type
 `fixture` is `plumbing_fixture`; no other kind is renamed. Finding nothing proves nothing.
 
@@ -35,18 +35,21 @@ ACCEPTED, NOT_SET, PENDING, TEXT, NOT_FOUND = ("accepted", "accepted, kind not s
 STATES = (ACCEPTED, NOT_SET, PENDING, TEXT, NOT_FOUND)
 RENAME = {"fixture": "plumbing_fixture"}  # the only name that differs across sources
 TAG_TYPE = {"room": "room_tag", "door": "door_tag"}  # every other kind is an element tag
-NO_SCHEDULE = "no confirmed schedule of this kind in AgentCM's files"
-UNCONFIRMED = "Schedule tables with no confirmed codes in AgentCM's files"
-UNCONFIRMED_NOTE = ("AgentCM read these as tables, but no code of theirs is confirmed, so none is compared above. "
+NO_SCHEDULE = "no schedule codes of this kind in AgentCM's tags.tsv"
+UNCONFIRMED = "Schedule tables with no codes in AgentCM's tags.tsv"
+UNCONFIRMED_NOTE = ("AgentCM read these as tables, but its tags.tsv holds no codes from them, so none is compared above. "
                     "Confirming a table in AgentCM's Confirm schedule identifiers brings its codes into this report. "
-                    "This goes by sheet: a sheet with one confirmed table and one not shows as confirmed, and its "
-                    "other table is not listed here.")
+                    "This goes by sheet: where a sheet has codes from one table and none from another, the other is "
+                    "not listed here.")
 NO_ACCEPTED = ("no accepted tags of this kind yet: {n} scheduled codes not found in AgentCM's index; review this "
                "kind's tags in AgentCM first")
 PENDING_NOTE = ("A pending text matches when any one word of it equals the code, and a pending element tag carries "
                 "no kind, so it matches a code of any element kind.")
 RULE = ("Finding nothing proves nothing: \"not found in AgentCM's index\" says what AgentCM's files hold, not that "
         "the tag does not exist. Check each code of list 1 on the drawings before calling it a gap.")
+SCHEDULED_NOTE = ("A scheduled code comes from a list a person confirmed in AgentCM, or from a schedule-extractor run "
+                  "that nobody reviewed there. AgentCM's files don't say which, so check the code against the drawing "
+                  "before relying on it.")
 
 
 def read_tsv(path):
@@ -204,7 +207,8 @@ def collapsed_line(v):
 def render(data):
     out = ["# Plan against schedule: scheduled items with no tag found, and tags in no list", "",
            "From AgentCM's files (tags.tsv, INDEX.md, schedules/, the sheets' pending tags). Matched on kind and "
-           "code together, never on code alone. " + PENDING_NOTE + " A tag on any sheet counts.", "", RULE, ""]
+           "code together, never on code alone. " + PENDING_NOTE + " A tag on any sheet counts.", "", RULE, "",
+           SCHEDULED_NOTE, ""]
     kinds = data["kinds"]
     if not kinds:
         out += ["No identifiers in tags.tsv: nothing to compare.", ""]

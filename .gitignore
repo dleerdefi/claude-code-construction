@@ -21,12 +21,9 @@ __pycache__/
 # Eval results (generated, not tracked)
 evals/results/
 
-# Test documents: internal test projects are not shipped
-evals/test_docs/CMURC*/
-evals/test_docs/EHRM*/
-evals/test_docs/Replace*/
-evals/test_docs/Steam*/
-evals/test_docs/UCCS*/
+# Test documents: internal test projects are not shipped, only the Sanibel set
+evals/test_docs/*
+!evals/test_docs/SANIBEL*/
 
 # Sanibel test set: drawings and specifications are downloaded separately
 # (links in docs/RUNNING_EVALS.md). The rest of the folder is tracked.

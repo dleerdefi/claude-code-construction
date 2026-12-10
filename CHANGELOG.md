@@ -2,6 +2,10 @@
 
 What each release changes for the people using the skills. Releases before 0.6.1 are described by their tags (`v0.5.1`, `v0.6.0`) and their pull requests.
 
+## 0.6.3 (2026-12-04)
+
+- **What a `schedule` line is (AgentCM).** A line marked `schedule` in AgentCM's `tags.tsv` is either an entry of a list a person confirmed, or a row a schedule-extractor run sent to AgentCM that nobody reviewed there. The file doesn't say which, so the skills' shared guidance now says to check it against the drawing before relying on it. tag-audit-and-takeoff's plan-against-schedule report now says the same.
+
 ## 0.6.2 (2026-12-02)
 
 - **Skill text that holds together (0.6.2's review gaps 2, 3, 4 and 9).**

@@ -102,6 +102,13 @@ class ScheduleGaps(unittest.TestCase):
         self.assertIn("Finding nothing proves nothing", report)
         self.assertIn("check each code of list 1 on the drawings", report.lower())
 
+    def test_report_says_once_where_a_scheduled_code_comes_from(self):
+        _, report = self.run_script(self.project(FULL))
+        self.assertEqual(report.count(
+            "A scheduled code comes from a list a person confirmed in AgentCM, or from a schedule-extractor run that "
+            "nobody reviewed there. AgentCM's files don't say which, so check the code against the drawing before "
+            "relying on it."), 1)
+
     def test_scheduled_with_no_tag_is_not_found_in_the_index(self):
         data = self.analyse(self.project(FULL))
         self.assertEqual(self.states(data, "room")["R-901"], "not found in AgentCM's index")
@@ -167,7 +174,7 @@ class ScheduleGaps(unittest.TestCase):
         _, report = self.run_script(root)
         grid = report.split("## grid", 1)[1].split("\n## ", 1)[0]
         self.assertIn("2 accepted tags", grid)
-        self.assertIn("no confirmed schedule of this kind in AgentCM's files", grid)
+        self.assertIn("no schedule codes of this kind in AgentCM's tags.tsv", grid)
         self.assertNotIn("no schedule of this kind", report)
         self.assertNotIn("### ", grid)
         self.assertNotIn("10 (S-101)", grid)
@@ -233,10 +240,10 @@ class ScheduleGaps(unittest.TestCase):
         self.assertEqual(sum(len(k["scheduled"]) for k in data["kinds"].values()), 0)
         self.assertEqual(sorted(t["code"] for k in data["kinds"].values() for t in k["unlisted"]), ["D-906", "R-902"])
         _, report = self.run_script(root)
-        self.assertEqual(report.count("no confirmed schedule of this kind in AgentCM's files"), 2)
+        self.assertEqual(report.count("no schedule codes of this kind in AgentCM's tags.tsv"), 2)
 
     def unconfirmed_section(self, report):
-        return report.split("## Schedule tables with no confirmed codes in AgentCM's files", 1)[1].split("\n## ", 1)[0]
+        return report.split("## Schedule tables with no codes in AgentCM's tags.tsv", 1)[1].split("\n## ", 1)[0]
 
     def test_table_with_no_schedule_line_is_listed(self):
         index = (INDEX.replace("## Schedules and legends (3)", "## Schedules and legends (4)")
@@ -247,7 +254,7 @@ class ScheduleGaps(unittest.TestCase):
         section = self.unconfirmed_section(report)
         self.assertIn("HARDWARE SCHEDULE (A-905)", section)
         self.assertIn("Confirm schedule identifiers", section)
-        self.assertIn("one confirmed table and one not", section)
+        self.assertIn("codes from one table and none from another", section)
 
     def test_table_on_a_sheet_with_schedule_lines_is_not_listed(self):
         root = self.project(FULL)

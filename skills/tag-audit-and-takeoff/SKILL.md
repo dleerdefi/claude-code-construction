@@ -175,7 +175,7 @@ run's card and counts once. The same confirmed, to confirm and possible total.
 **Plan against schedule (REQUIRED, once per takeoff):** run
 `"${CLAUDE_PLUGIN_ROOT}/bin/construction-python" "${CLAUDE_SKILL_DIR}/scripts/schedule_gaps.py"`. It writes
 `.construction/skills/tag-audit-and-takeoff/schedule_gaps.md` from AgentCM's files, kind and code together:
-(1) scheduled, no tag found; (2) tags in no list (Step 1's `not in any schedule`); unconfirmed schedule tables.
+(1) scheduled, no tag found; (2) tags in no list (Step 1's `not in any schedule`); schedule tables with no codes in `tags.tsv`.
 A pending element tag carries no kind, so it matches a code of any element kind. Exit 2 (no `tags.tsv`): say the
 report is skipped for that reason, and go on. Report its totals lines and the file. A code in list 1 is "not
 found in AgentCM's index", never missing: tell the PE to check each on the drawings before calling it a gap, and
